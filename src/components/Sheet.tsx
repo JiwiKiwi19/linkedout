@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
+import { go } from '../lib/nav'
 import { endorse, fetchProfileSkills, friendlyError, type Profile, type Skill, type SkillCount } from '../lib/api'
 
-export default function Sheet({ person, skills, canEndorse, isMe, onClose, toast, onChanged }: {
-  person: Profile; skills: Skill[]; canEndorse: boolean; isMe: boolean
-  onClose: () => void; toast: (m: string) => void; onChanged: () => void
+export function SkillsPanel({ person, skills, canEndorse, isMe, toast, onChanged, onJoin }: {
+  person: { id: string }; skills: Skill[]; canEndorse: boolean; isMe: boolean
+  toast: (m: string) => void; onChanged: () => void; onJoin?: () => void
 }) {
   const [counts, setCounts] = useState<SkillCount[]>([])
   const load = useCallback(() => fetchProfileSkills(person.id).then(setCounts), [person.id])
@@ -32,6 +33,29 @@ export default function Sheet({ person, skills, canEndorse, isMe, onClose, toast
   }
 
   return (
+    <>
+      <h4>Endorsed skills</h4>
+      {counts.length ? (
+        <div className="chips">{counts.map((c) => <span key={c.skill_id} className="chip got">{c.label} <i>{c.cnt}</i></span>)}</div>
+      ) : <p className="empty">No skills yet. Suspiciously unvalidated.</p>}
+      {isMe ? <p className="empty">This is you. Self-endorsement is not allowed (we checked).</p>
+        : canEndorse ? (
+          <>
+            <h4>Endorse for…</h4>
+            <div className="chips">{skills.map((s) => <button key={s.id} className="chip act" onClick={() => doEndorse(s)}>+ {s.label}</button>)}</div>
+          </>
+        ) : (
+          <a className="cta block" href="/#join" onClick={onJoin}>Join the network to endorse</a>
+        )}
+    </>
+  )
+}
+
+export default function Sheet({ person, skills, canEndorse, isMe, onClose, toast, onChanged }: {
+  person: Profile; skills: Skill[]; canEndorse: boolean; isMe: boolean
+  onClose: () => void; toast: (m: string) => void; onChanged: () => void
+}) {
+  return (
     <div className="scrim" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <button className="x" onClick={onClose} aria-label="Close">×</button>
@@ -39,19 +63,8 @@ export default function Sheet({ person, skills, canEndorse, isMe, onClose, toast
           <span className="av lg">{person.emoji}</span>
           <div><h3>{person.name}</h3><p>{person.headline}</p></div>
         </div>
-        <h4>Endorsed skills</h4>
-        {counts.length ? (
-          <div className="chips">{counts.map((c) => <span key={c.skill_id} className="chip got">{c.label} <i>{c.cnt}</i></span>)}</div>
-        ) : <p className="empty">No skills yet. Suspiciously unvalidated.</p>}
-        {isMe ? <p className="empty">This is you. Self-endorsement is not allowed (we checked).</p>
-          : canEndorse ? (
-            <>
-              <h4>Endorse for…</h4>
-              <div className="chips">{skills.map((s) => <button key={s.id} className="chip act" onClick={() => doEndorse(s)}>+ {s.label}</button>)}</div>
-            </>
-          ) : (
-            <a className="cta block" href="#join" onClick={onClose}>Join the network to endorse</a>
-          )}
+        <p><a className="plink" href={`/p/${person.id}`} onClick={(e) => { e.preventDefault(); onClose(); go(`/p/${person.id}`) }}>View full profile ›</a></p>
+        <SkillsPanel person={person} skills={skills} canEndorse={canEndorse} isMe={isMe} toast={toast} onChanged={onChanged} onJoin={onClose} />
       </div>
     </div>
   )

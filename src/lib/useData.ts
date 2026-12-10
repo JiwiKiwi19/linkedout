@@ -68,14 +68,14 @@ export function useFeed(limit: number, profiles: Profile[], refreshProfiles: () 
   return items
 }
 
-export function usePosts(limit: number, pollMs = 15000) {
+export function usePosts(limit: number, pollMs = 15000, author?: string) {
   const [posts, setPosts] = useState<Post[] | null>(null)
   const [failed, setFailed] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const load = useCallback(async () => {
-    const r = await fetchPosts(limit)
+    const r = await fetchPosts(limit, author)
     if (r) { setPosts(r); setFailed(false) } else setFailed(true)
-  }, [limit])
+  }, [limit, author])
   const soon = useCallback(() => {
     clearTimeout(timer.current)
     timer.current = setTimeout(load, 800)
@@ -89,6 +89,7 @@ export function usePosts(limit: number, pollMs = 15000) {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => load())
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'reactions' }, soon)
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'reactions' }, soon)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, soon)
       .subscribe()
     const t = setInterval(load, pollMs)
     const tick = setInterval(() => setPosts((p) => (p ? [...p] : p)), 10000) // keep "ago" fresh

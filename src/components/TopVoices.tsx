@@ -1,3 +1,4 @@
+import { PLink } from '../lib/nav'
 import type { Top } from '../lib/api'
 
 export default function TopVoices({ top, big }: { top: Top[]; big?: boolean }) {
@@ -7,8 +8,8 @@ export default function TopVoices({ top, big }: { top: Top[]; big?: boolean }) {
       {top.map((p, i) => (
         <li key={p.id}>
           <span className="rank">{i + 1}</span>
-          <span className="av">{p.emoji}</span>
-          <span className="who"><b>{p.name}</b><small>{p.headline}</small></span>
+          <PLink id={p.id} className="av-l"><span className="av">{p.emoji}</span></PLink>
+          <span className="who"><PLink id={p.id}><b>{p.name}</b></PLink><small>{p.headline}</small></span>
           <span className="count">{p.endorsements}</span>
         </li>
       ))}

@@ -1,4 +1,5 @@
 import { ago } from '../lib/api'
+import { PLink } from '../lib/nav'
 import type { FeedItem } from '../lib/useData'
 
 export default function Feed({ items, big }: { items: FeedItem[]; big?: boolean }) {
@@ -7,9 +8,9 @@ export default function Feed({ items, big }: { items: FeedItem[]; big?: boolean 
     <ul className={big ? 'feed big' : 'feed'}>
       {items.map((i) => (
         <li key={i.id}>
-          <span className="av">{i.fromEmoji}</span>
+          <PLink id={i.from_id} className="av-l"><span className="av">{i.fromEmoji}</span></PLink>
           <span>
-            <b>{i.fromName}</b> endorsed <b>{i.toName}</b> for <em>{i.skill}</em>
+            <PLink id={i.from_id}><b>{i.fromName}</b></PLink> endorsed <PLink id={i.to_id}><b>{i.toName}</b></PLink> for <em>{i.skill}</em>
             <small> · {ago(i.created_at)}</small>
           </span>
         </li>

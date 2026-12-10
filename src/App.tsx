@@ -5,13 +5,19 @@ import Posts from './components/Posts'
 import JoinCard from './components/JoinCard'
 import Sheet from './components/Sheet'
 import TopVoices from './components/TopVoices'
+import Bell from './components/Bell'
+import ProfilePage from './components/ProfilePage'
 import Screen from './Screen'
+import { PLink, usePath } from './lib/nav'
 import { friendlyError, type Profile } from './lib/api'
 import { useAuth } from './lib/useAuth'
 import { useFeed, usePosts, useProfiles, useSkills, useTop } from './lib/useData'
 
 export default function App() {
-  if (location.pathname.startsWith('/screen')) return <Screen />
+  const path = usePath()
+  if (path.startsWith('/screen')) return <Screen />
+  const m = path.match(/^\/p\/([0-9a-fA-F-]{36})\/?$/)
+  if (m) return <ProfilePage key={m[1]} id={m[1]} />
   return <Home />
 }
 
@@ -33,7 +39,10 @@ function Home() {
     <div className="app">
       <header>
         <h1 className="wordmark sm">Linked<span>Out</span></h1>
-        {me && <span className="me">{me.emoji} {me.name}</span>}
+        <span className="hd-r">
+          {me && <Bell toast={toast} />}
+          {me && <PLink id={me.id} className="me">{me.emoji} {me.name}</PLink>}
+        </span>
       </header>
       <p className="tagline">Endorse the people in this room for skills they definitely have.</p>
       {ready && !me && <a className="cta block" href="#join">Join the network</a>}
@@ -42,7 +51,7 @@ function Home() {
         <>
           {me && <Composer name={me.name} skills={skills} onPosted={reload} />}
           <h2>Posts</h2>
-          <Posts posts={posts} canReact={!!me} onReact={(id, k) => toggle(id, k).catch((e) => toast(friendlyError(e)))} />
+          <Posts posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(id, k) => toggle(id, k).catch((e) => toast(friendlyError(e)))} />
         </>
       )}
 
@@ -57,8 +66,8 @@ function Home() {
       <ul className="people">
         {list.map((p) => (
           <li key={p.id} onClick={() => setSel(p)}>
-            <span className="av">{p.emoji}</span>
-            <span className="who"><b>{p.name}{me?.id === p.id && ' (you)'}</b><small>{p.headline}</small></span>
+            <PLink id={p.id} className="av-l"><span className="av">{p.emoji}</span></PLink>
+            <span className="who"><PLink id={p.id}><b>{p.name}{me?.id === p.id && ' (you)'}</b></PLink><small>{p.headline}</small></span>
             <span className="go">›</span>
           </li>
         ))}

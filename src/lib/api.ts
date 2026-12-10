@@ -61,6 +61,9 @@ export async function endorse(to: string, skill: number): Promise<{ duplicate: b
 export function friendlyError(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e).toLowerCase()
   if (m.includes('slow down')) return 'Slow down, Thought Leader. HR is watching your velocity.'
+  if (m.includes('comment must')) return 'Comments must be 1-200 characters. Brevity is a skill (not on the list).'
+  if (m.includes('about must')) return 'About is capped at 160 characters. Concision is disruptive.'
+  if (m.includes('request not found')) return 'That request vanished. Corporate restructuring.'
   if (m.includes('post must')) return 'Posts must be 1-280 characters. Even thought leaders need an edit.'
   if (m.includes('yourself')) return 'Self-endorsement detected. Bold. Denied.'
   if (m.includes('profile first')) return 'Join the network first. Networking requires a network.'
@@ -80,17 +83,17 @@ export function ago(iso: string): string {
 export type Post = {
   id: number; author_id: string; author_name: string; author_headline: string; author_emoji: string
   body: string; kind: 'post' | 'announce'; created_at: string
-  congrats: number; insightful: number; love: number; laugh: number; my_reactions: string[]
+  congrats: number; insightful: number; love: number; laugh: number; my_reactions: string[]; comment_count: number
 }
 export type ReactionKind = 'congrats' | 'insightful' | 'love' | 'laugh'
 
 // null = RPC unavailable (e.g. migration not applied): callers hide the posts section.
-export async function fetchPosts(n: number): Promise<Post[] | null> {
+export async function fetchPosts(n: number, author?: string): Promise<Post[] | null> {
   if (!hasBackend) return null
   try {
-    const { data, error } = await supabase.rpc('post_feed', { p_limit: n })
+    const { data, error } = author ? await supabase.rpc('profile_posts', { p_profile: author, p_limit: n }) : await supabase.rpc('post_feed', { p_limit: n })
     if (error || !Array.isArray(data)) return null
-    return (data as Post[]).map((p) => ({ ...p, congrats: +p.congrats, insightful: +p.insightful, love: +p.love, laugh: +p.laugh, my_reactions: p.my_reactions ?? [] }))
+    return (data as Post[]).map((p) => ({ ...p, congrats: +p.congrats, insightful: +p.insightful, love: +p.love, laugh: +p.laugh, my_reactions: p.my_reactions ?? [], comment_count: +(p.comment_count ?? 0) }))
   } catch {
     return null
   }
@@ -106,3 +109,27 @@ export async function react(post: number, kind: ReactionKind): Promise<boolean> 
   if (error) throw error
   return Boolean((data as { reacted?: boolean } | null)?.reacted)
 }
+
+export type Comment = { id: number; author_id: string; author_name: string; author_emoji: string; body: string; created_at: string }
+export type Overview = {
+  id: string; name: string; headline: string; emoji: string; about: string; created_at: string; is_demo: boolean
+  connection_count: number; connection_state: 'self' | 'none' | 'pending_out' | 'pending_in' | 'connected'
+  endorsements_received: number; endorsements_given: number; posts_count: number; is_me: boolean
+}
+export type Notif = { kind: 'endorse' | 'react' | 'comment' | 'connect_request' | 'connected'; actor_id: string; actor_name: string; actor_emoji: string; detail: string | null; post_id: number | null; created_at: string }
+
+export const fetchComments = (post: number) => safe<Comment[]>(() => supabase.rpc('post_comments', { p_post: post }), [])
+export const fetchOverview = (id: string) => safe<Overview | null>(() => supabase.rpc('profile_overview', { p_profile: id }), null)
+export const fetchNotifs = () => safe<Notif[]>(() => supabase.rpc('my_notifications', { p_limit: 30 }), [])
+export const fetchUnread = () => safe<number>(() => supabase.rpc('unread_count'), 0)
+
+async function call(fn: string, args?: Record<string, unknown>) {
+  const { data, error } = await supabase.rpc(fn, args)
+  if (error) throw error
+  return data
+}
+export const createComment = (post: number, body: string) => call('create_comment', { p_post: post, p_body: body })
+export const updateAbout = (about: string) => call('update_about', { p_about: about })
+export const connect = (to: string) => call('connect', { p_to: to }) as Promise<string>
+export const acceptConnection = (from: string) => call('accept_connection', { p_from: from })
+export const markSeen = () => call('mark_notifications_seen')
