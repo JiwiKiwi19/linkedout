@@ -3,6 +3,7 @@ import Av from './Av'
 import { ago, fetchConvos, fetchDmUnread, type Convo } from '../lib/api'
 import { go } from '../lib/nav'
 import { hasBackend, supabase } from '../lib/supabase'
+import { tr } from '../lib/i18n'
 
 export default function DmButton({ myId }: { myId: string }) {
   const [unread, setUnread] = useState(0)
@@ -33,15 +34,15 @@ export default function DmButton({ myId }: { myId: string }) {
   }
   return (
     <div className="bell-wrap">
-      <button className="bell" onClick={toggle} aria-label={`Messages${unread ? `, ${unread} unread` : ''}`}>
+      <button className="bell" onClick={toggle} aria-label={unread ? tr('dm.aria_n', { n: unread }) : tr('dm.aria')}>
         💬{unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}
       </button>
       {open && (
         <>
           <div className="bell-scrim" onClick={() => setOpen(false)} />
           <div className="bell-menu">
-            <h3>Messages</h3>
-            {!items.length && <p className="empty">No DMs yet. Connect with someone, then slide in.</p>}
+            <h3>{tr('dm.title')}</h3>
+            {!items.length && <p className="empty">{tr('dm.empty')}</p>}
             {items.map((c) => (
               <div key={c.other_id} className="cv" onClick={() => { setOpen(false); go(`/chat/${c.other_id}`) }}>
                 <Av id={c.other_id} emoji={c.other_emoji} />

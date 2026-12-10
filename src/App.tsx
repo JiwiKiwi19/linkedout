@@ -11,6 +11,7 @@ import Chat from './components/Chat'
 import DmButton from './components/DmButton'
 import ProfilePage from './components/ProfilePage'
 import Screen from './Screen'
+import { LangToggle, tr } from './lib/i18n'
 import { PLink, usePath } from './lib/nav'
 import { friendlyError, type Profile } from './lib/api'
 import { useAuth } from './lib/useAuth'
@@ -45,39 +46,40 @@ function Home() {
       <header>
         <h1 className="wordmark sm">Linked<span>Out</span></h1>
         <span className="hd-r">
+          <LangToggle />
           {me && <DmButton myId={me.id} />}
           {me && <Bell toast={toast} />}
           {me && <PLink id={me.id} className="me">{me.emoji} {me.name}</PLink>}
         </span>
       </header>
-      <p className="tagline">Endorse the people in this room for skills they definitely have.</p>
-      {ready && !me && <a className="cta block" href="#join">Join the network</a>}
+      <p className="tagline">{tr('app.tagline')}</p>
+      {ready && !me && <a className="cta block" href="#join">{tr('app.join_cta')}</a>}
 
       {posts && (
         <>
           {me && <Composer name={me.name} skills={skills} onPosted={reload} />}
-          <h2>Posts</h2>
+          <h2>{tr('app.posts')}</h2>
           <Posts posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(id, k) => toggle(id, k).catch((e) => toast(friendlyError(e)))} />
         </>
       )}
 
-      <h2>Live Feed</h2>
+      <h2>{tr('app.live_feed')}</h2>
       <Feed items={feed} />
 
-      <h2>Top Voices in the Room</h2>
+      <h2>{tr('app.top_voices')}</h2>
       <TopVoices top={top} />
 
-      <h2>People in the Room <small>{profiles.length}</small></h2>
-      <input className="search" placeholder="Search people and headlines…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <h2>{tr('app.people')} <small>{profiles.length}</small></h2>
+      <input className="search" placeholder={tr('app.search')} value={q} onChange={(e) => setQ(e.target.value)} />
       <ul className="people">
         {list.map((p) => (
           <li key={p.id} onClick={() => setSel(p)}>
             <PLink id={p.id} className="av-l"><Av id={p.id} emoji={p.emoji} /></PLink>
-            <span className="who"><PLink id={p.id}><b>{p.name}{me?.id === p.id && ' (you)'}</b></PLink><small>{p.headline}</small></span>
+            <span className="who"><PLink id={p.id}><b>{p.name}{me?.id === p.id && tr('app.you')}</b></PLink><small>{p.headline}</small></span>
             <span className="go">›</span>
           </li>
         ))}
-        {!list.length && <p className="empty">No one here yet. The room is a ghost town of potential.</p>}
+        {!list.length && <p className="empty">{tr('app.no_people')}</p>}
       </ul>
 
       {ready && !me && <JoinCard onJoin={join} />}

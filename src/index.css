@@ -204,3 +204,13 @@ a.wordmark { text-decoration: none; display: block; }
 .cv:last-child { border-bottom: 0; }
 .cv p { margin: 0; flex: 1; min-width: 0; font-size: .9rem; } .cv p small { display: block; color: #6b7a78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cv i { background: var(--coral); color: #fff; border-radius: 99px; font: 700 .75rem var(--serif); padding: 0 .45rem; font-style: normal; }
+
+/* i18n: language toggle */
+.lang-toggle { display: inline-flex; align-items: center; gap: .25rem; font-size: .7rem; color: #6b7a78; flex: none; }
+.lang-toggle button { background: none; border: 0; padding: .15rem .1rem; font: inherit; color: inherit; cursor: pointer; }
+.lang-toggle button.on { color: var(--teal); font-weight: 700; }
+.lang-toggle.fixed { position: fixed; right: .8rem; bottom: .6rem; opacity: .55; z-index: 5; }
+header { flex-wrap: wrap; gap: .4rem; }
+.hd-r { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+a.plink.me, .me { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip, .cta, .ghost, .rx, .cm-toggle { word-break: keep-all; overflow-wrap: anywhere; }

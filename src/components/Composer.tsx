@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { createPost, friendlyError, type Skill } from '../lib/api'
 import { randomBrag, randomOf } from '../lib/gen'
+import { useLang } from '../lib/i18n'
 
 export default function Composer({ name, skills, onPosted }: { name: string; skills: Skill[]; onPosted: () => void }) {
+  const { t } = useLang()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -24,11 +26,11 @@ export default function Composer({ name, skills, onPosted }: { name: string; ski
 
   return (
     <section className="card composer">
-      <textarea value={text} maxLength={280} rows={3} placeholder="Start a post. Humble yourself in public…" onChange={(e) => setText(e.target.value)} />
+      <textarea value={text} maxLength={280} rows={3} placeholder={t('comp.ph')} onChange={(e) => setText(e.target.value)} />
       <div className="c-row">
-        <button className="ghost" onClick={brag}>✨ Generate a humblebrag</button>
+        <button className="ghost" onClick={brag}>{t('comp.brag')}</button>
         <span className="counter">{text.length}/280</span>
-        <button className="cta small" disabled={busy || !text.trim()} onClick={send}>{busy ? 'Posting…' : 'Post'}</button>
+        <button className="cta small" disabled={busy || !text.trim()} onClick={send}>{busy ? t('comp.posting') : t('comp.post')}</button>
       </div>
       {err && <p className="err">{err}</p>}
     </section>

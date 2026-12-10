@@ -10,6 +10,7 @@ import { setAvatar, setOpenToWork, connect, fetchOverview, friendlyError, accept
 import { go } from '../lib/nav'
 import { useAuth } from '../lib/useAuth'
 import { usePosts, useSkills } from '../lib/useData'
+import { LangToggle, tr } from '../lib/i18n'
 
 export default function ProfilePage({ id }: { id: string }) {
   const { me, ready } = useAuth()
@@ -33,8 +34,8 @@ export default function ProfilePage({ id }: { id: string }) {
   const av = useAv(id)
   const photo = async (f: File | undefined) => {
     if (!f || !me) return
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast('That is not a photo. JPEG, PNG or WebP only.')
-    if (f.size > 1048576 * 4) return toast('Photo too large. Even your ego fits in 1MB.')
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast(tr('pf.not_photo'))
+    if (f.size > 1048576 * 4) return toast(tr('pf.too_big'))
     setBusy(true)
     try {
       const bmp = await createImageBitmap(f)
@@ -43,13 +44,13 @@ export default function ProfilePage({ id }: { id: string }) {
       const sw = Math.min(bmp.width, bmp.height)
       cv.getContext('2d')!.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sw) / 2, sw, sw, 0, 0, sz, sz)
       const blob: Blob = await new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('x'))), 'image/jpeg', 0.85))
-      if (blob.size > 1048576) return toast('Photo too large. Even your ego fits in 1MB.')
+      if (blob.size > 1048576) return toast(tr('pf.too_big'))
       const path = `${me.id}/avatar-${Date.now()}.jpg`
       const up = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg' })
       if (up.error) throw up.error
       await setAvatar(path)
       patchProfile(me.id, { avatar_url: path })
-      toast('Headshot updated. Very professional.')
+      toast(tr('pf.photo_ok'))
     } catch (e) { toast(friendlyError(e)) }
     setBusy(false)
   }
@@ -58,64 +59,64 @@ export default function ProfilePage({ id }: { id: string }) {
     patchProfile(id, { open_to_work: on })
     try { await setOpenToWork(on) } catch (e) { patchProfile(id, { open_to_work: !on }); toast(friendlyError(e)) }
   }
-  const saveAbout = () => act(async () => { await updateAbout(draft); setEditing(false) }, 'About updated. Very authentic.')
+  const saveAbout = () => act(async () => { await updateAbout(draft); setEditing(false) }, tr('pf.about_saved'))
 
   let btn = null
   if (ov && me && !ov.is_me) {
     const s = ov.connection_state
-    if (s === 'connected') btn = <span className="conn ok">Connected ✓</span>
-    else if (s === 'pending_out') btn = <span className="conn">Request sent</span>
-    else if (s === 'pending_in') btn = <button className="cta small" disabled={busy} onClick={() => act(() => acceptConnection(ov.id), 'Connected!')}>Accept</button>
-    else btn = <button className="cta small" disabled={busy} onClick={() => act(() => connect(ov.id).then((r) => toast(r === 'connected' ? 'Connected!' : 'Request sent. Now we wait, awkwardly.')))}>Connect</button>
+    if (s === 'connected') btn = <span className="conn ok">{tr('pf.connected')}</span>
+    else if (s === 'pending_out') btn = <span className="conn">{tr('pf.sent')}</span>
+    else if (s === 'pending_in') btn = <button className="cta small" disabled={busy} onClick={() => act(() => acceptConnection(ov.id), tr('pf.toast_connected'))}>{tr('pf.accept')}</button>
+    else btn = <button className="cta small" disabled={busy} onClick={() => act(() => connect(ov.id).then((r) => toast(r === 'connected' ? tr('pf.toast_connected') : tr('pf.toast_sent'))))}>{tr('pf.connect')}</button>
   }
 
   return (
     <div className="app">
       <header>
         <a className="wordmark sm" href="/" onClick={(e) => { e.preventDefault(); go('/') }}>Linked<span>Out</span></a>
-        <span className="hd-r">{me && <DmButton myId={me.id} />}{me && <Bell toast={toast} />}</span>
+        <span className="hd-r"><LangToggle />{me && <DmButton myId={me.id} />}{me && <Bell toast={toast} />}</span>
       </header>
-      <p><a className="plink back" href="/" onClick={(e) => { e.preventDefault(); go('/') }}>‹ Back to the room</a></p>
-      {ov === undefined && <p className="empty">Loading résumé…</p>}
-      {ov === null && <p className="empty">Profile not found. Possibly laid off.</p>}
+      <p><a className="plink back" href="/" onClick={(e) => { e.preventDefault(); go('/') }}>{tr('pf.back')}</a></p>
+      {ov === undefined && <p className="empty">{tr('pf.loading')}</p>}
+      {ov === null && <p className="empty">{tr('pf.notfound')}</p>}
       {ov && (
         <>
           <section className="card pf">
             <Av id={ov.id} emoji={ov.emoji} cls="xl" />
             <h1>{ov.name}</h1>
-            {av.open_to_work && <span className="otw-badge">#OpenToWork</span>}
+            {av.open_to_work && <span className="otw-badge">{tr('pf.otw')}</span>}
             <p className="pf-h">{ov.headline}</p>
             {editing ? (
               <div className="about-edit">
                 <textarea rows={3} maxLength={160} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} />
                 <div className="c-row"><span className="counter">{draft.length}/160</span>
-                  <button className="ghost" onClick={() => setEditing(false)}>Cancel</button>
-                  <button className="cta small" disabled={busy} onClick={saveAbout}>Save</button></div>
+                  <button className="ghost" onClick={() => setEditing(false)}>{tr('pf.cancel')}</button>
+                  <button className="cta small" disabled={busy} onClick={saveAbout}>{tr('pf.save')}</button></div>
               </div>
             ) : (
-              <p className="about">{ov.about || (ov.is_me ? 'Add an About line. Humility is optional.' : 'This person prefers mystery. And no About section.')}
-                {ov.is_me && <button className="edit" onClick={() => { setDraft(ov.about); setEditing(true) }}>✎ Edit</button>}
+              <p className="about">{ov.about || (ov.is_me ? tr('pf.about_me') : tr('pf.about_other'))}
+                {ov.is_me && <button className="edit" onClick={() => { setDraft(ov.about); setEditing(true) }}>{tr('pf.edit')}</button>}
               </p>
             )}
             {ov.is_me && (
               <div className="pf-tools">
-                <label className="file">📷 Change photo<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { photo(e.target.files?.[0]); e.target.value = '' }} /></label>
-                <label><input type="checkbox" checked={!!av.open_to_work} onChange={toggleOtw} /> Open to work</label>
+                <label className="file">{tr('pf.photo')}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { photo(e.target.files?.[0]); e.target.value = '' }} /></label>
+                <label><input type="checkbox" checked={!!av.open_to_work} onChange={toggleOtw} /> {tr('pf.open_to_work')}</label>
               </div>
             )}
             <div className="stats">
-              <span><b>{ov.connection_count}</b> connections</span>
-              <span><b>{ov.endorsements_received}</b> endorsements</span>
-              <span><b>{ov.endorsements_given}</b> given</span>
-              <span><b>{ov.posts_count}</b> posts</span>
+              <span><b>{ov.connection_count}</b> {tr('pf.connections')}</span>
+              <span><b>{ov.endorsements_received}</b> {tr('pf.endorsements')}</span>
+              <span><b>{ov.endorsements_given}</b> {tr('pf.given')}</span>
+              <span><b>{ov.posts_count}</b> {tr('pf.posts')}</span>
             </div>
-            <div className="pf-btns">{btn}{me && ov.connection_state === 'connected' && <a className="cta small alt" href={`/chat/${ov.id}`} onClick={(e) => { e.preventDefault(); go(`/chat/${ov.id}`) }}>Message</a>}</div>
-            {ready && !me && <a className="cta block" href="/#join">Join the network to connect</a>}
+            <div className="pf-btns">{btn}{me && ov.connection_state === 'connected' && <a className="cta small alt" href={`/chat/${ov.id}`} onClick={(e) => { e.preventDefault(); go(`/chat/${ov.id}`) }}>{tr('pf.message')}</a>}</div>
+            {ready && !me && <a className="cta block" href="/#join">{tr('pf.join')}</a>}
           </section>
           <SkillsPanel person={ov} skills={skills} canEndorse={!!me} isMe={ov.is_me} toast={toast} onChanged={load} onJoin={() => go('/')} />
-          <h2>Posts</h2>
+          <h2>{tr('pf.posts_h')}</h2>
           {posts ? <Posts posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(pid, k) => toggle(pid, k).catch((e) => toast(friendlyError(e)))} />
-            : <p className="empty">Posts are unavailable right now.</p>}
+            : <p className="empty">{tr('pf.posts_down')}</p>}
         </>
       )}
       {msg && <div className="toast">{msg}</div>}

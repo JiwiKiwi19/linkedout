@@ -3,6 +3,7 @@ import QRCode from 'qrcode'
 import Feed from './components/Feed'
 import Posts from './components/Posts'
 import TopVoices from './components/TopVoices'
+import { LangToggle, rich, tr } from './lib/i18n'
 import { usePosts, useFeed, useProfiles, useSkills, useTop } from './lib/useData'
 
 export default function Screen() {
@@ -18,24 +19,25 @@ export default function Screen() {
 
   return (
     <div className="screen">
+      <LangToggle className="fixed" />
       <div className="s-left">
         <h1 className="wordmark">Linked<span>Out</span></h1>
-        <p className="s-count"><b>{profiles.length}</b> people in the network</p>
+        <p className="s-count">{rich(tr('screen.count'), { n: <b>{profiles.length}</b> })}</p>
         {posts && (
           <>
-            <h2>Latest Posts</h2>
+            <h2>{tr('screen.latest')}</h2>
             <Posts posts={posts.slice(0, 5)} canReact={false} onReact={() => {}} big />
           </>
         )}
       </div>
       <div className="s-right">
-        <h2>Top Voices</h2>
+        <h2>{tr('screen.top')}</h2>
         <TopVoices top={top} big />
-        <h2>Live Feed</h2>
+        <h2>{tr('screen.feed')}</h2>
         <Feed items={feed.slice(0, 4)} big />
         <div className="qr">
-          {qr && <img src={qr} alt="QR code to join" />}
-          <p>Scan. Join. Endorse.</p>
+          {qr && <img src={qr} alt={tr('screen.qr_alt')} />}
+          <p>{tr('screen.scan')}</p>
         </div>
       </div>
     </div>

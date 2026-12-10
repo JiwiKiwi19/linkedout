@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchPosts, fetchProfiles, fetchRecent, fetchSkills, fetchTop, react, type Endorsement, type Post, type Profile, type ReactionKind, type Skill, type Top } from './api'
 import { hasBackend, supabase } from './supabase'
+import { tr } from './i18n'
 
 export function useSkills() {
   const [skills, setSkills] = useState<Skill[]>([])
@@ -63,7 +64,7 @@ export function useFeed(limit: number, profiles: Profile[], refreshProfiles: () 
   const items: FeedItem[] = raw.map((e) => {
     const f = pmap.current.get(e.from_id)
     const t = pmap.current.get(e.to_id)
-    return { ...e, fromName: f?.name ?? 'Someone', fromEmoji: f?.emoji ?? '🧑', toName: t?.name ?? 'someone', skill: smap.get(e.skill_id) ?? 'something' }
+    return { ...e, fromName: f?.name ?? tr('feed.someone'), fromEmoji: f?.emoji ?? '🧑', toName: t?.name ?? tr('feed.someone_l'), skill: smap.get(e.skill_id) ?? tr('feed.something') }
   })
   return items
 }

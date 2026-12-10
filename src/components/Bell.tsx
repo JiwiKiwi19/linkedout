@@ -4,15 +4,16 @@ import { acceptConnection, ago, fetchNotifs, fetchUnread, friendlyError, markSee
 import { PLink } from '../lib/nav'
 import { REACTIONS } from './Posts'
 import { hasBackend, supabase } from '../lib/supabase'
+import { rich, tr } from '../lib/i18n'
 
 const line = (n: Notif) => {
   const who = <PLink id={n.actor_id}><b>{n.actor_name}</b></PLink>
   switch (n.kind) {
-    case 'endorse': return <>{who} endorsed you for <em>{n.detail}</em>. Allegedly deserved.</>
-    case 'react': return <>{who} reacted {REACTIONS.find((r) => r.kind === n.detail)?.emoji ?? '👍'} to your post</>
-    case 'comment': return <>{who} commented: “{n.detail}”</>
-    case 'connect_request': return <>{who} wants to connect</>
-    default: return <>{who} accepted your connection. You are now synergistically linked.</>
+    case 'endorse': return <>{rich(tr('n.endorse'), { who, skill: <em>{n.detail}</em> })}</>
+    case 'react': return <>{rich(tr('n.react'), { who, emoji: REACTIONS.find((r) => r.kind === n.detail)?.emoji ?? '👍' })}</>
+    case 'comment': return <>{rich(tr('n.comment'), { who, detail: n.detail })}</>
+    case 'connect_request': return <>{rich(tr('n.request'), { who })}</>
+    default: return <>{rich(tr('n.accepted'), { who })}</>
   }
 }
 
@@ -47,25 +48,25 @@ export default function Bell({ toast }: { toast: (m: string) => void }) {
     try { await markSeen(); setUnread(0) } catch { /* migration not applied */ }
   }
   const accept = async (id: string) => {
-    try { await acceptConnection(id); toast('Connected! Your network grows by one.'); setItems(await fetchNotifs()) } catch (e) { toast(friendlyError(e)) }
+    try { await acceptConnection(id); toast(tr('bell.connected_toast')); setItems(await fetchNotifs()) } catch (e) { toast(friendlyError(e)) }
   }
 
   return (
     <div className="bell-wrap">
-      <button className="bell" onClick={toggle} aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
+      <button className="bell" onClick={toggle} aria-label={unread ? tr('bell.aria_n', { n: unread }) : tr('bell.aria')}>
         🔔{unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}
       </button>
       {open && (
         <>
           <div className="bell-scrim" onClick={() => setOpen(false)} />
           <div className="bell-menu" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false) }}>
-            <h3>Notifications</h3>
-            {!items.length && <p className="empty">Nothing yet. Go be noticeable.</p>}
+            <h3>{tr('bell.title')}</h3>
+            {!items.length && <p className="empty">{tr('bell.empty')}</p>}
             {items.map((n, i) => (
               <div key={i} className="nt">
                 <Av id={n.actor_id} emoji={n.actor_emoji} />
                 <p>{line(n)} <small>{ago(n.created_at)}</small></p>
-                {n.kind === 'connect_request' && <button className="cta small" onClick={() => accept(n.actor_id)}>Accept</button>}
+                {n.kind === 'connect_request' && <button className="cta small" onClick={() => accept(n.actor_id)}>{tr('bell.accept')}</button>}
               </div>
             ))}
           </div>

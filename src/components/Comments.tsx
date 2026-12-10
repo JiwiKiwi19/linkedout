@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ago, createComment, fetchComments, friendlyError, type Comment } from '../lib/api'
 import { PLink } from '../lib/nav'
 import { hasBackend, supabase } from '../lib/supabase'
+import { tr } from '../lib/i18n'
 
 export default function Comments({ post, canComment, onPosted, toast }: { post: number; canComment: boolean; onPosted: () => void; toast?: (m: string) => void }) {
   const [list, setList] = useState<Comment[] | null>(null)
@@ -39,7 +40,7 @@ export default function Comments({ post, canComment, onPosted, toast }: { post: 
 
   return (
     <div className="comments">
-      {list === null ? <p className="empty">Loading hot takes…</p> : !list.length && <p className="empty">No comments yet. Be the first to add nothing.</p>}
+      {list === null ? <p className="empty">{tr('cm.loading')}</p> : !list.length && <p className="empty">{tr('cm.empty')}</p>}
       {list?.map((c) => (
         <div key={c.id} className="cm">
           <PLink id={c.author_id}><Av id={c.author_id} emoji={c.author_emoji} cls="sm" /></PLink>
@@ -48,8 +49,8 @@ export default function Comments({ post, canComment, onPosted, toast }: { post: 
       ))}
       {canComment && (
         <form className="cm-form" onSubmit={(e) => { e.preventDefault(); send() }}>
-          <input value={text} maxLength={200} placeholder="Add a thoughtful reaction…" onChange={(e) => setText(e.target.value)} />
-          <button className="cta small" disabled={busy || !text.trim()}>Reply</button>
+          <input value={text} maxLength={200} placeholder={tr('cm.ph')} onChange={(e) => setText(e.target.value)} />
+          <button className="cta small" disabled={busy || !text.trim()}>{tr('cm.send')}</button>
         </form>
       )}
     </div>

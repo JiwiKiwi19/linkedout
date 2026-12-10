@@ -5,6 +5,7 @@ import { ago, fetchOverview, fetchThread, friendlyError, markThreadSeen, sendMes
 import { go } from '../lib/nav'
 import { hasBackend, supabase } from '../lib/supabase'
 import { useAuth } from '../lib/useAuth'
+import { LangToggle, tr } from '../lib/i18n'
 
 export default function Chat({ id }: { id: string }) {
   const { me, ready } = useAuth()
@@ -48,19 +49,19 @@ export default function Chat({ id }: { id: string }) {
     <div className="app">
       <header>
         <a className="wordmark sm" href="/" onClick={(e) => { e.preventDefault(); go('/') }}>Linked<span>Out</span></a>
-        <span className="hd-r">{me && <Bell toast={setErr} />}</span>
+        <span className="hd-r"><LangToggle />{me && <Bell toast={setErr} />}</span>
       </header>
-      <p><a className="plink back" href={`/p/${id}`} onClick={(e) => { e.preventDefault(); go(`/p/${id}`) }}>‹ Back to profile</a></p>
+      <p><a className="plink back" href={`/p/${id}`} onClick={(e) => { e.preventDefault(); go(`/p/${id}`) }}>{tr('chat.back')}</a></p>
       {other && <div className="chat-head"><Av id={other.id} emoji={other.emoji} /><h1>{other.name}</h1></div>}
-      {ready && !me ? <p className="empty">Join the network to slide into DMs.</p> : (
+      {ready && !me ? <p className="empty">{tr('chat.join')}</p> : (
         <>
           <div className="chat-log" ref={log}>
-            {!msgs.length && <p className="empty">No messages yet. Open with a strong “per my last email”.</p>}
+            {!msgs.length && <p className="empty">{tr('chat.empty')}</p>}
             {msgs.map((m) => <div key={m.id} className={m.is_mine ? 'bub mine' : 'bub'}>{m.body}<small>{ago(m.created_at)}</small></div>)}
           </div>
           <form className="cm-form" onSubmit={(e) => { e.preventDefault(); send() }}>
-            <input value={text} maxLength={500} placeholder="Write something synergistic…" onChange={(e) => setText(e.target.value)} />
-            <button className="cta small" disabled={busy || !text.trim()}>Send</button>
+            <input value={text} maxLength={500} placeholder={tr('chat.ph')} onChange={(e) => setText(e.target.value)} />
+            <button className="cta small" disabled={busy || !text.trim()}>{tr('chat.send')}</button>
           </form>
           {err && <p className="err">{err}</p>}
         </>

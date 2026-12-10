@@ -1,5 +1,6 @@
 import { supabase, hasBackend } from './supabase'
 import { cacheProfiles } from './avatars'
+import { getLang, tr, tx } from './i18n'
 
 export type Profile = { id: string; name: string; headline: string; emoji: string; is_demo: boolean; created_at: string; user_id?: string | null; avatar_url?: string | null; open_to_work?: boolean }
 export type Skill = { id: number; label: string }
@@ -21,24 +22,25 @@ async function safe<T>(fn: () => PromiseLike<{ data: T | null; error: unknown }>
 const COLS = 'id,name,headline,emoji,is_demo,created_at,user_id'
 const EXT = ',avatar_url,open_to_work'
 type Res<T> = { data: T | null; error: unknown }
+const trProfile = <T extends { name: string; headline: string }>(p: T): T => ({ ...p, name: tx(p.name), headline: tx(p.headline) })
 export async function fetchProfiles(): Promise<Profile[]> {
   if (!hasBackend) return []
   const q = (c: string) => supabase.from('profiles').select(c).order('created_at', { ascending: false }) as unknown as PromiseLike<Res<Profile[]>>
   try {
     let r = await q(COLS + EXT)
     if (r.error) r = await q(COLS) // batch 2 migration not applied
-    const rows = r.data ?? []
+    const rows = (r.data ?? []).map(trProfile)
     cacheProfiles(rows)
     return rows
   } catch {
     return []
   }
 }
-export const fetchSkills = () => safe<Skill[]>(() => supabase.from('skills').select('id,label').order('id'), [])
+export const fetchSkills = () => safe<Skill[]>(() => supabase.from('skills').select('id,label').order('id'), []).then((r) => r.map((s) => ({ ...s, label: tx(s.label) })))
 export const fetchRecent = (n: number) =>
   safe<Endorsement[]>(() => supabase.from('endorsements').select('*').order('created_at', { ascending: false }).limit(n), [])
-export const fetchTop = (n: number) => safe<Top[]>(() => supabase.rpc('top_people', { p_limit: n }), [])
-export const fetchProfileSkills = (id: string) => safe<SkillCount[]>(() => supabase.rpc('profile_skills', { p_profile: id }), [])
+export const fetchTop = (n: number) => safe<Top[]>(() => supabase.rpc('top_people', { p_limit: n }), []).then((r) => r.map(trProfile))
+export const fetchProfileSkills = (id: string) => safe<SkillCount[]>(() => supabase.rpc('profile_skills', { p_profile: id }), []).then((r) => r.map((s) => ({ ...s, label: tx(s.label) })))
 
 export async function fetchMyProfile(): Promise<Profile | null> {
   if (!hasBackend) return null
@@ -50,14 +52,14 @@ export async function fetchMyProfile(): Promise<Profile | null> {
     let r = await q(COLS + EXT)
     if (r.error) r = await q(COLS)
     if (r.data) cacheProfiles([r.data])
-    return r.data ?? null
+    return r.data ? trProfile(r.data) : null
   } catch {
     return null
   }
 }
 
 export async function joinNetwork(name: string, headline: string, emoji: string): Promise<Profile> {
-  if (!hasBackend) throw new Error('The network is offline. Very on-brand.')
+  if (!hasBackend) throw new Error(tr('err.offline'))
   const { data: s } = await supabase.auth.getSession()
   if (!s.session) {
     const { error } = await supabase.auth.signInAnonymously()
@@ -66,7 +68,7 @@ export async function joinNetwork(name: string, headline: string, emoji: string)
   const { error } = await supabase.rpc('upsert_profile', { p_name: name, p_headline: headline, p_emoji: emoji })
   if (error) throw error
   const me = await fetchMyProfile()
-  if (!me) throw new Error('Profile went missing. Synergy failure.')
+  if (!me) throw new Error(tr('err.missing'))
   return me
 }
 
@@ -78,27 +80,28 @@ export async function endorse(to: string, skill: number): Promise<{ duplicate: b
 
 export function friendlyError(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e).toLowerCase()
-  if (m.includes('slow down')) return 'Slow down, Thought Leader. HR is watching your velocity.'
-  if (m.includes('connect first')) return 'You two are not connected. Networking requires consent.'
-  if (m.includes('message must')) return 'Messages must be 1-500 characters. Say it with synergy, briefly.'
-  if (m.includes('avatar path')) return 'That photo path was rejected by HR.'
-  if (m.includes('comment must')) return 'Comments must be 1-200 characters. Brevity is a skill (not on the list).'
-  if (m.includes('about must')) return 'About is capped at 160 characters. Concision is disruptive.'
-  if (m.includes('request not found')) return 'That request vanished. Corporate restructuring.'
-  if (m.includes('post must')) return 'Posts must be 1-280 characters. Even thought leaders need an edit.'
-  if (m.includes('yourself')) return 'Self-endorsement detected. Bold. Denied.'
-  if (m.includes('profile first')) return 'Join the network first. Networking requires a network.'
-  if (m.includes('auth')) return 'Please re-onboard. Your session was restructured.'
-  return 'That did not synergize. Try again.'
+  if (m.includes('slow down')) return tr('err.slow')
+  if (m.includes('connect first')) return tr('err.connect')
+  if (m.includes('message must')) return tr('err.message')
+  if (m.includes('avatar path')) return tr('err.avatar')
+  if (m.includes('comment must')) return tr('err.comment')
+  if (m.includes('about must')) return tr('err.about')
+  if (m.includes('request not found')) return tr('err.request')
+  if (m.includes('post must')) return tr('err.post')
+  if (m.includes('yourself')) return tr('err.self')
+  if (m.includes('profile first')) return tr('err.profile')
+  if (m.includes('auth')) return tr('err.auth')
+  return tr('err.generic')
 }
 
 export function ago(iso: string): string {
   const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000))
-  if (s < 5) return 'just now'
-  if (s < 60) return `${s}s ago`
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`
-  return `${Math.floor(s / 86400)}d ago`
+  if (s < 5) return tr('time.now')
+  if (s < 60) return tr('time.s', { n: s })
+  if (s < 3600) return tr('time.m', { n: Math.floor(s / 60) })
+  if (s < 86400) return tr('time.h', { n: Math.floor(s / 3600) })
+  if (getLang() === 'ko' && s < 172800) return '어제'
+  return tr('time.d', { n: Math.floor(s / 86400) })
 }
 
 export type Post = {
@@ -114,7 +117,7 @@ export async function fetchPosts(n: number, author?: string): Promise<Post[] | n
   try {
     const { data, error } = author ? await supabase.rpc('profile_posts', { p_profile: author, p_limit: n }) : await supabase.rpc('post_feed', { p_limit: n })
     if (error || !Array.isArray(data)) return null
-    return (data as Post[]).map((p) => ({ ...p, congrats: +p.congrats, insightful: +p.insightful, love: +p.love, laugh: +p.laugh, my_reactions: p.my_reactions ?? [], comment_count: +(p.comment_count ?? 0) }))
+    return (data as Post[]).map((p) => ({ ...p, author_name: tx(p.author_name), author_headline: tx(p.author_headline), body: tx(p.body), congrats: +p.congrats, insightful: +p.insightful, love: +p.love, laugh: +p.laugh, my_reactions: p.my_reactions ?? [], comment_count: +(p.comment_count ?? 0) }))
   } catch {
     return null
   }
@@ -139,9 +142,9 @@ export type Overview = {
 }
 export type Notif = { kind: 'endorse' | 'react' | 'comment' | 'connect_request' | 'connected'; actor_id: string; actor_name: string; actor_emoji: string; detail: string | null; post_id: number | null; created_at: string }
 
-export const fetchComments = (post: number) => safe<Comment[]>(() => supabase.rpc('post_comments', { p_post: post }), [])
-export const fetchOverview = (id: string) => safe<Overview | null>(() => supabase.rpc('profile_overview', { p_profile: id }), null)
-export const fetchNotifs = () => safe<Notif[]>(() => supabase.rpc('my_notifications', { p_limit: 30 }), [])
+export const fetchComments = (post: number) => safe<Comment[]>(() => supabase.rpc('post_comments', { p_post: post }), []).then((r) => r.map((c) => ({ ...c, author_name: tx(c.author_name), body: tx(c.body) })))
+export const fetchOverview = (id: string) => safe<Overview | null>(() => supabase.rpc('profile_overview', { p_profile: id }), null).then((o) => (o ? trProfile(o) : o))
+export const fetchNotifs = () => safe<Notif[]>(() => supabase.rpc('my_notifications', { p_limit: 30 }), []).then((r) => r.map((n) => ({ ...n, actor_name: tx(n.actor_name), detail: n.detail && tx(n.detail) })))
 export const fetchUnread = () => safe<number>(() => supabase.rpc('unread_count'), 0)
 
 async function call(fn: string, args?: Record<string, unknown>) {
@@ -157,9 +160,9 @@ export const markSeen = () => call('mark_notifications_seen')
 
 export type Convo = { other_id: string; other_name: string; other_emoji: string; last_body: string; last_at: string; unread: number }
 export type Msg = { id: number; from_id: string; body: string; created_at: string; is_mine: boolean }
-export const fetchConvos = () => safe<Convo[]>(() => supabase.rpc('conversations'), [])
+export const fetchConvos = () => safe<Convo[]>(() => supabase.rpc('conversations'), []).then((r) => r.map((c) => ({ ...c, other_name: tx(c.other_name), last_body: tx(c.last_body) })))
 export const fetchDmUnread = () => safe<number>(() => supabase.rpc('dm_unread'), 0)
-export const fetchThread = (other: string) => safe<Msg[]>(() => supabase.rpc('thread', { p_other: other, p_limit: 100 }), [])
+export const fetchThread = (other: string) => safe<Msg[]>(() => supabase.rpc('thread', { p_other: other, p_limit: 100 }), []).then((r) => r.map((m) => ({ ...m, body: tx(m.body) })))
 export const sendMessage = (to: string, body: string) => call('send_message', { p_to: to, p_body: body })
 export const markThreadSeen = (other: string) => call('mark_thread_seen', { p_other: other })
 export const setAvatar = (path: string) => call('set_avatar', { p_path: path })
