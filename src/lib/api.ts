@@ -19,12 +19,15 @@ async function safe<T>(fn: () => PromiseLike<{ data: T | null; error: unknown }>
 }
 
 const COLS = 'id,name,headline,emoji,is_demo,created_at,user_id'
+const EXT = ',avatar_url,open_to_work'
+type Res<T> = { data: T | null; error: unknown }
 export async function fetchProfiles(): Promise<Profile[]> {
   if (!hasBackend) return []
+  const q = (c: string) => supabase.from('profiles').select(c).order('created_at', { ascending: false }) as unknown as PromiseLike<Res<Profile[]>>
   try {
-    let r = await supabase.from('profiles').select(COLS + ',avatar_url,open_to_work').order('created_at', { ascending: false })
-    if (r.error) r = await supabase.from('profiles').select(COLS).order('created_at', { ascending: false }) // batch 2 migration not applied
-    const rows = (r.data as Profile[] | null) ?? []
+    let r = await q(COLS + EXT)
+    if (r.error) r = await q(COLS) // batch 2 migration not applied
+    const rows = r.data ?? []
     cacheProfiles(rows)
     return rows
   } catch {
@@ -43,10 +46,11 @@ export async function fetchMyProfile(): Promise<Profile | null> {
     const { data: s } = await supabase.auth.getSession()
     const uid = s.session?.user.id
     if (!uid) return null
-    let r = await supabase.from('profiles').select(COLS + ',avatar_url,open_to_work').eq('user_id', uid).maybeSingle()
-    if (r.error) r = await supabase.from('profiles').select(COLS).eq('user_id', uid).maybeSingle()
-    if (r.data) cacheProfiles([r.data as Profile])
-    return (r.data as Profile) ?? null
+    const q = (c: string) => supabase.from('profiles').select(c).eq('user_id', uid).maybeSingle() as unknown as PromiseLike<Res<Profile>>
+    let r = await q(COLS + EXT)
+    if (r.error) r = await q(COLS)
+    if (r.data) cacheProfiles([r.data])
+    return r.data ?? null
   } catch {
     return null
   }

@@ -7,6 +7,8 @@ import JoinCard from './components/JoinCard'
 import Sheet from './components/Sheet'
 import TopVoices from './components/TopVoices'
 import Bell from './components/Bell'
+import Chat from './components/Chat'
+import DmButton from './components/DmButton'
 import ProfilePage from './components/ProfilePage'
 import Screen from './Screen'
 import { PLink, usePath } from './lib/nav'
@@ -18,6 +20,8 @@ export default function App() {
   const path = usePath()
   if (path.startsWith('/screen')) return <Screen />
   const m = path.match(/^\/p\/([0-9a-fA-F-]{36})\/?$/)
+  const c = path.match(/^\/chat\/([0-9a-fA-F-]{36})\/?$/)
+  if (c) return <Chat key={c[1]} id={c[1]} />
   if (m) return <ProfilePage key={m[1]} id={m[1]} />
   return <Home />
 }
@@ -41,6 +45,7 @@ function Home() {
       <header>
         <h1 className="wordmark sm">Linked<span>Out</span></h1>
         <span className="hd-r">
+          {me && <DmButton myId={me.id} />}
           {me && <Bell toast={toast} />}
           {me && <PLink id={me.id} className="me">{me.emoji} {me.name}</PLink>}
         </span>
