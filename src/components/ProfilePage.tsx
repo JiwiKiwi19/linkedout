@@ -107,7 +107,7 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
           </section>
           <SkillsPanel person={ov} skills={skills} canEndorse={!!me} isMe={ov.is_me} toast={toast} onChanged={load} onJoin={() => go('/')} />
           <h2>{tr('pf.posts_h')}</h2>
-          {posts ? <Posts posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(pid, k) => toggle(pid, k).catch((e) => toast(friendlyError(e)))} />
+          {posts ? <Posts myId={me?.id} posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(pid, k) => toggle(pid, k).catch((e) => toast(friendlyError(e)))} />
             : <p className="empty">{tr('pf.posts_down')}</p>}
         </>
       )}

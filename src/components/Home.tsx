@@ -30,7 +30,7 @@ export default function Home() {
         <button className={seg === 'feed' ? 'on' : ''} onClick={() => setSeg('feed')}>{tr('home.seg_feed')}</button>
       </div>
       {seg === 'feed' ? <Endorsements skills={skills} /> : posts && (
-        <Posts posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(id, k) => toggle(id, k).catch((e) => toast(friendlyError(e)))} />
+        <Posts myId={me?.id} posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(id, k) => toggle(id, k).catch((e) => toast(friendlyError(e)))} />
       )}
     </>
   )

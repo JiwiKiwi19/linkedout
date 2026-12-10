@@ -108,6 +108,28 @@ export type Post = {
   id: number; author_id: string; author_name: string; author_headline: string; author_emoji: string
   body: string; kind: 'post' | 'announce'; created_at: string
   congrats: number; insightful: number; love: number; laugh: number; my_reactions: string[]; comment_count: number
+  impressions?: number
+}
+export type PostStats = { impressions: number; unique_viewers: number; reactions: Record<string, number>; comments: number; score: number; top_viewers: { name: string; emoji: string; views: number }[] }
+
+// null when the analytics migration is not applied (callers hide the UI)
+export async function fetchPostStats(id: number): Promise<PostStats | null> {
+  try {
+    const { data, error } = await supabase.rpc('post_stats', { p_post: id })
+    if (error || !data) return null
+    const d = data as PostStats
+    return { ...d, top_viewers: (d.top_viewers ?? []).map((v) => ({ ...v, name: tx(v.name) })) }
+  } catch { return null }
+}
+
+async function viewCounts(ids: number[]): Promise<Map<number, number>> {
+  const m = new Map<number, number>()
+  try {
+    const { data, error } = await supabase.rpc('posts_view_counts', { p_ids: ids })
+    if (!error && Array.isArray(data)) for (const r of data as { post_id: number; impressions: number }[]) m.set(+r.post_id, +r.impressions)
+    else return new Map([[-1, -1]])
+  } catch { return new Map([[-1, -1]]) }
+  return m
 }
 export type ReactionKind = 'congrats' | 'insightful' | 'love' | 'laugh'
 
@@ -117,7 +139,9 @@ export async function fetchPosts(n: number, author?: string): Promise<Post[] | n
   try {
     const { data, error } = author ? await supabase.rpc('profile_posts', { p_profile: author, p_limit: n }) : await supabase.rpc('post_feed', { p_limit: n })
     if (error || !Array.isArray(data)) return null
-    return (data as Post[]).map((p) => ({ ...p, author_name: tx(p.author_name), author_headline: tx(p.author_headline), body: tx(p.body), congrats: +p.congrats, insightful: +p.insightful, love: +p.love, laugh: +p.laugh, my_reactions: p.my_reactions ?? [], comment_count: +(p.comment_count ?? 0) }))
+    const vc = await viewCounts((data as Post[]).map((p) => p.id))
+    const vOk = !vc.has(-1)
+    return (data as Post[]).map((p) => ({ impressions: vOk ? vc.get(p.id) ?? 0 : undefined, ...p, author_name: tx(p.author_name), author_headline: tx(p.author_headline), body: tx(p.body), congrats: +p.congrats, insightful: +p.insightful, love: +p.love, laugh: +p.laugh, my_reactions: p.my_reactions ?? [], comment_count: +(p.comment_count ?? 0) }))
   } catch {
     return null
   }
