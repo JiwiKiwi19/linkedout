@@ -202,7 +202,7 @@ export const en = {
   'promo.label': 'Promoted',
   'promo.name': 'LinkedOut Talent Team',
   'promo.headline': 'Now hiring · 1 opening',
-  'promo.body': '🗳️ We are hiring: VOTER. Seoul (on-site, you are already here). Requirements: a phone, 30 seconds, strong opinions. Benefits: eternal gratitude, bragging rights, a warm feeling. Apply within minutes — we promise a fast hiring process.',
+  'promo.body': '🗳️ We are hiring: VOTER. Seoul (on-site, you are already here). Requirements: a phone, 30 seconds, strong opinions. Benefits: eternal gratitude, bragging rights, a warm feeling. Apply within minutes — we promise a fast hiring process. Apply: go to supabase.com/builderday/city/seoul and vote LinkedOut.',
   'promo.close': '⏳ Applications close when the event does',
   'promo.apply': 'Easy Apply 🗳️',
   'promo.no': 'Not interested',
@@ -212,9 +212,9 @@ export const en = {
   'promo.dismiss': 'Dismiss',
   'promo.t0': '🗳️ NOW HIRING: Voter. No experience required.',
   'promo.t1': 'Your vote is worth 1 point. Your endorsement is worth 0. Choose wisely.',
-  'promo.t2': 'Voting for LinkedOut: the only skill that actually gets you hired.',
-  'promo.t3': 'Congratulations! You have been shortlisted. The interview is a tap on supabase.com/builderday',
-  'promo.t4': 'Like LinkedOut? Do not just endorse it. Vote for it. 🗳️',
+  'promo.t2': 'Go to supabase.com/builderday/city/seoul and vote LinkedOut 🗳️',
+  'promo.t3': 'Congratulations! You have been shortlisted. The interview is a tap on supabase.com/builderday/city/seoul',
+  'promo.t4': 'Go to supabase.com/builderday/city/seoul and vote LinkedOut 🗳️',
 }
 
 export type Key = keyof typeof en
@@ -423,7 +423,7 @@ export const ko: Record<Key, string> = {
   'promo.label': '광고',
   'promo.name': 'LinkedOut 인재영입팀',
   'promo.headline': '채용 중 · 1명',
-  'promo.body': '🗳️ 채용 공고: 투표자 1명 모십니다. 근무지: 서울(이미 와 계십니다). 자격 요건: 휴대폰, 30초, 확고한 의견. 복지: 영원한 감사, 자랑거리, 뿌듯함. 빠른 채용 프로세스 약속드립니다.',
+  'promo.body': '🗳️ 채용 공고: 투표자 1명 모십니다. 근무지: 서울(이미 와 계십니다). 자격 요건: 휴대폰, 30초, 확고한 의견. 복지: 영원한 감사, 자랑거리, 뿌듯함. 빠른 채용 프로세스 약속드립니다. 지원: supabase.com/builderday/city/seoul 에 접속해서 LinkedOut에 투표해 주세요.',
   'promo.close': '⏳ 지원 마감은 행사가 끝날 때입니다',
   'promo.apply': '간편 지원 🗳️',
   'promo.no': '관심 없음',
@@ -433,7 +433,7 @@ export const ko: Record<Key, string> = {
   'promo.dismiss': '닫기',
   'promo.t0': '🗳️ 채용 중: 투표자. 경력 무관.',
   'promo.t1': '당신의 투표는 1점, 당신의 추천은 0점. 현명하게 고르세요.',
-  'promo.t2': 'LinkedOut에 투표하기: 진짜로 취업되는 유일한 스킬.',
-  'promo.t3': '축하합니다! 서류 합격입니다. 면접은 supabase.com/builderday 터치 한 번',
-  'promo.t4': 'LinkedOut이 마음에 드시나요? 추천만 말고 투표도 해주세요. 🗳️',
+  'promo.t2': 'supabase.com/builderday/city/seoul 에 접속해서 LinkedOut에 투표해 주세요 🗳️',
+  'promo.t3': '축하합니다! 서류 합격입니다. 면접은 supabase.com/builderday/city/seoul 터치 한 번',
+  'promo.t4': 'supabase.com/builderday/city/seoul 에 접속해서 LinkedOut에 투표해 주세요 🗳️',
 }
