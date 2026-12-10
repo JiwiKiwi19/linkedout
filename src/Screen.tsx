@@ -27,12 +27,12 @@ export default function Screen() {
             <Posts posts={posts.slice(0, 5)} canReact={false} onReact={() => {}} big />
           </>
         )}
-        <h2>Live Feed</h2>
-        <Feed items={feed.slice(0, posts ? 4 : 8)} big />
       </div>
       <div className="s-right">
         <h2>Top Voices</h2>
         <TopVoices top={top} big />
+        <h2>Live Feed</h2>
+        <Feed items={feed.slice(0, 4)} big />
         <div className="qr">
           {qr && <img src={qr} alt="QR code to join" />}
           <p>Scan. Join. Endorse.</p>

@@ -129,3 +129,16 @@ h2 small { background: var(--coral); color: #fff; border-radius: 99px; padding: 
 .posts.big .rx { font-size: clamp(.9rem, 1.2vw, 1.2rem); }
 .posts.big .rx i { font-size: inherit; }
 .screen .feed.big { margin-top: .3rem; }
+
+/* 1080p fit: posts left; top voices + feed + compact QR right */
+.screen { height: 100vh; overflow: hidden; padding: 2vw 3vw; }
+.screen .wordmark { font-size: clamp(3rem, 6vw, 5.5rem); }
+.screen h2 { margin: .8rem 0 .4rem; font-size: 1.7rem; }
+.s-count { font-size: 1.5rem; } .s-count b { font-size: 2rem; }
+.posts.big .post { padding: .45rem .9rem; }
+.posts.big .p-body { margin: .25rem 0; }
+.top.big li { padding: .45rem 1.2rem; } .top.big .count { font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
+.screen .feed.big li { padding: .35rem 1.2rem; font-size: clamp(.95rem, 1.2vw, 1.3rem); }
+.qr { display: flex; align-items: center; gap: 1.2rem; margin-top: 1rem; text-align: left; }
+.qr img { width: 150px; border-width: 4px; }
+.qr p { font-size: 2rem; }
