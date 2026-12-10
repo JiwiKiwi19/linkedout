@@ -11,7 +11,7 @@ export default function Screen() {
   const feed = useFeed(8, profiles, refresh, skills)
   const [qr, setQr] = useState('')
   useEffect(() => {
-    QRCode.toDataURL('https://linkedout.vercel.app/', { margin: 1, width: 480, color: { dark: '#0f766e', light: '#fdf8f0' } }).then(setQr).catch(() => {})
+    QRCode.toDataURL(window.location.origin + '/', { margin: 1, width: 480, color: { dark: '#0f766e', light: '#fdf8f0' } }).then(setQr).catch(() => {})
   }, [])
 
   return (
