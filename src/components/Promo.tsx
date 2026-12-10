@@ -59,7 +59,7 @@ export function PromoTicker() {
   return (
     <div className="promo-ticker">
       <span className={`pt-line${vis ? '' : ' off'}`}>{tr(`promo.t${i}` as 'promo.t0')}</span>
-      <b>supabase.com/builderday</b>
+      <b>supabase.com/builderday/city/seoul</b>
     </div>
   )
 }

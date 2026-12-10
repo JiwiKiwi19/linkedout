@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 export const PROMO_UNTIL = Date.parse('2026-12-10T12:12:48Z')
-export const PROMO_URL = 'https://supabase.com/builderday'
+export const PROMO_URL = 'https://supabase.com/builderday/city/seoul'
 export const promoActive = () => Date.now() < PROMO_UNTIL
 
 /** Re-evaluates on mount and every 30s so long-lived pages expire the promo. */
