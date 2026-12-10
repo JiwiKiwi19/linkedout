@@ -61,6 +61,7 @@ export async function endorse(to: string, skill: number): Promise<{ duplicate: b
 export function friendlyError(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e).toLowerCase()
   if (m.includes('slow down')) return 'Slow down, Thought Leader. HR is watching your velocity.'
+  if (m.includes('post must')) return 'Posts must be 1-280 characters. Even thought leaders need an edit.'
   if (m.includes('yourself')) return 'Self-endorsement detected. Bold. Denied.'
   if (m.includes('profile first')) return 'Join the network first. Networking requires a network.'
   if (m.includes('auth')) return 'Please re-onboard. Your session was restructured.'
@@ -74,4 +75,34 @@ export function ago(iso: string): string {
   if (s < 3600) return `${Math.floor(s / 60)}m ago`
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`
   return `${Math.floor(s / 86400)}d ago`
+}
+
+export type Post = {
+  id: number; author_id: string; author_name: string; author_headline: string; author_emoji: string
+  body: string; kind: 'post' | 'announce'; created_at: string
+  congrats: number; insightful: number; love: number; laugh: number; my_reactions: string[]
+}
+export type ReactionKind = 'congrats' | 'insightful' | 'love' | 'laugh'
+
+// null = RPC unavailable (e.g. migration not applied): callers hide the posts section.
+export async function fetchPosts(n: number): Promise<Post[] | null> {
+  if (!hasBackend) return null
+  try {
+    const { data, error } = await supabase.rpc('post_feed', { p_limit: n })
+    if (error || !Array.isArray(data)) return null
+    return (data as Post[]).map((p) => ({ ...p, congrats: +p.congrats, insightful: +p.insightful, love: +p.love, laugh: +p.laugh, my_reactions: p.my_reactions ?? [] }))
+  } catch {
+    return null
+  }
+}
+
+export async function createPost(body: string): Promise<void> {
+  const { error } = await supabase.rpc('create_post', { p_body: body })
+  if (error) throw error
+}
+
+export async function react(post: number, kind: ReactionKind): Promise<boolean> {
+  const { data, error } = await supabase.rpc('react', { p_post: post, p_kind: kind })
+  if (error) throw error
+  return Boolean((data as { reacted?: boolean } | null)?.reacted)
 }

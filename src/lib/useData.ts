@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchProfiles, fetchRecent, fetchSkills, fetchTop, type Endorsement, type Profile, type Skill, type Top } from './api'
+import { fetchPosts, fetchProfiles, fetchRecent, fetchSkills, fetchTop, react, type Endorsement, type Post, type Profile, type ReactionKind, type Skill, type Top } from './api'
 import { hasBackend, supabase } from './supabase'
 
 export function useSkills() {
@@ -66,4 +66,54 @@ export function useFeed(limit: number, profiles: Profile[], refreshProfiles: () 
     return { ...e, fromName: f?.name ?? 'Someone', fromEmoji: f?.emoji ?? '🧑', toName: t?.name ?? 'someone', skill: smap.get(e.skill_id) ?? 'something' }
   })
   return items
+}
+
+export function usePosts(limit: number, pollMs = 15000) {
+  const [posts, setPosts] = useState<Post[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const load = useCallback(async () => {
+    const r = await fetchPosts(limit)
+    if (r) { setPosts(r); setFailed(false) } else setFailed(true)
+  }, [limit])
+  const soon = useCallback(() => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(load, 800)
+  }, [load])
+
+  useEffect(() => {
+    load()
+    if (!hasBackend) return
+    const ch = supabase
+      .channel(`posts-${limit}-${Math.random()}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => load())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'reactions' }, soon)
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'reactions' }, soon)
+      .subscribe()
+    const t = setInterval(load, pollMs)
+    const tick = setInterval(() => setPosts((p) => (p ? [...p] : p)), 10000) // keep "ago" fresh
+    return () => {
+      clearTimeout(timer.current)
+      clearInterval(t)
+      clearInterval(tick)
+      supabase.removeChannel(ch)
+    }
+  }, [limit, pollMs, load, soon])
+
+  const toggle = useCallback(async (id: number, kind: ReactionKind) => {
+    const flip = () => setPosts((prev) => prev && prev.map((p) => {
+      if (p.id !== id) return p
+      const on = p.my_reactions.includes(kind)
+      return { ...p, [kind]: Math.max(0, p[kind] + (on ? -1 : 1)), my_reactions: on ? p.my_reactions.filter((k) => k !== kind) : [...p.my_reactions, kind] }
+    }))
+    flip()
+    try {
+      await react(id, kind)
+    } catch (e) {
+      flip()
+      throw e
+    }
+  }, [])
+
+  return { posts: failed ? null : posts, reload: load, toggle }
 }
