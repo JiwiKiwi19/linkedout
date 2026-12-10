@@ -215,7 +215,7 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
           </section>
           <section className="pf2-card pf2-pad">
             <h2 className="pf2-h">{tr('pf2.activity')}</h2>
-            {posts ? <Posts posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(pid, k) => toggle(pid, k).catch((e) => toast(friendlyError(e)))} />
+            {posts ? <Posts myId={me?.id} posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(pid, k) => toggle(pid, k).catch((e) => toast(friendlyError(e)))} />
               : <p className="empty">{tr('pf.posts_down')}</p>}
           </section>
         </>

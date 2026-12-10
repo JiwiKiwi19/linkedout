@@ -261,3 +261,13 @@ a.plink.me, .me { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; wh
   .rightcol { display: block; position: sticky; top: 4rem; align-self: start; padding-top: 1rem; }
   .rightcol h2 { margin-top: .2rem; }
 }
+
+/* analytics */
+.vw { color: #6b7a78; font-size: .8rem; margin-left: .6rem; }
+.stats-panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: .8rem; margin: .5rem 0; }
+.big2 { display: flex; gap: .6rem; text-align: center; } .big2 span { flex: 1; font-size: .75rem; color: #6b7a78; min-width: 0; }
+.big2 b { display: block; font: 700 1.8rem var(--serif); color: var(--teal); }
+.bars { margin: .6rem 0; } .bar { display: flex; align-items: center; gap: .4rem; margin: .2rem 0; font-size: .85rem; }
+.bar i { display: block; height: .5rem; background: var(--coral); border-radius: 99px; min-width: 2px; transition: width .3s; } .bar em { font-style: normal; color: #6b7a78; }
+.stats-panel h4 { margin: .5rem 0 .2rem; color: var(--teal); } .tv { margin: .1rem 0; font-size: .9rem; }
+.score { margin: .6rem 0 0; text-align: center; } .score b { display: block; font-family: var(--serif); color: var(--coral); } .score span { font-style: italic; color: #4b5d5b; font-size: .9rem; }

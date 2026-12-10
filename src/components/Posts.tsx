@@ -3,6 +3,9 @@ import { useState } from 'react'
 import { ago, type Post, type ReactionKind } from '../lib/api'
 import { PLink } from '../lib/nav'
 import Comments from './Comments'
+import PostStats from './PostStats'
+import { trackView } from '../lib/views'
+import { useEffect, useRef } from 'react'
 import { tr, useLang } from '../lib/i18n'
 
 export const REACTIONS: { kind: ReactionKind; emoji: string; label: Parameters<typeof tr>[0] }[] = [
@@ -12,17 +15,25 @@ export const REACTIONS: { kind: ReactionKind; emoji: string; label: Parameters<t
   { kind: 'laugh', emoji: '😂', label: 'react.laugh' },
 ]
 
-export default function Posts({ posts, canReact, onReact, big, onCommented, toast }: {
-  posts: Post[]; canReact: boolean; onReact: (id: number, k: ReactionKind) => void; big?: boolean
+function Sensor({ id }: { id: number }) {
+  const r = useRef<HTMLSpanElement>(null)
+  useEffect(() => (r.current?.parentElement ? trackView(r.current.parentElement, id) : undefined), [id])
+  return <span ref={r} hidden />
+}
+
+export default function Posts({ posts, canReact, onReact, big, onCommented, toast, myId }: {
+  myId?: string; posts: Post[]; canReact: boolean; onReact: (id: number, k: ReactionKind) => void; big?: boolean
   onCommented?: () => void; toast?: (m: string) => void
 }) {
   const { lang } = useLang()
   const [open, setOpen] = useState<number | null>(null)
+  const [stats, setStats] = useState<number | null>(null)
   if (!posts.length) return <p className="empty">{tr('post.empty')}</p>
   return (
     <ul className={big ? 'posts big' : 'posts'}>
       {posts.map((p) => (
         <li key={p.id} className={p.kind === 'announce' ? 'post announce' : 'post'}>
+          {!big && myId && p.author_id !== myId && <Sensor id={p.id} />}
           <div className="p-head">
             <PLink id={p.author_id} className="av-l"><Av id={p.author_id} emoji={p.author_emoji} /></PLink>
             <span className="who"><PLink id={p.author_id}><b>{p.author_name}</b></PLink><small>{p.author_headline}</small></span>
@@ -42,6 +53,9 @@ export default function Posts({ posts, canReact, onReact, big, onCommented, toas
               <button className="cm-toggle" onClick={() => setOpen(open === p.id ? null : p.id)}>
                 {tr(p.comment_count === 1 ? 'post.comment_one' : 'post.comment_many', { n: p.comment_count })}
               </button>
+              {p.impressions !== undefined && <small className="vw">{tr(p.impressions === 1 ? 'post.views_one' : 'post.views', { n: p.impressions })}</small>}
+              {myId && p.author_id === myId && p.impressions !== undefined && <button className="cm-toggle" onClick={() => setStats(stats === p.id ? null : p.id)}>{tr('an.btn')}</button>}
+              {stats === p.id && <PostStats id={p.id} />}
               {open === p.id && <Comments post={p.id} canComment={canReact} onPosted={() => onCommented?.()} toast={toast} />}
             </>
           )}
