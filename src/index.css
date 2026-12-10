@@ -95,8 +95,8 @@ h2 small { background: var(--coral); color: #fff; border-radius: 99px; padding: 
 .screen h2 { font-size: 2rem; }
 .screen .wordmark { font-size: clamp(4rem, 9vw, 8rem); }
 .s-count { font-family: var(--serif); font-size: 1.8rem; margin: .5rem 0 0; } .s-count b { color: var(--coral); font-size: 2.6rem; }
-.feed.big li { font-size: clamp(1.1rem, 1.9vw, 1.9rem); padding: .9rem 1.2rem; }
-.feed.big .av { width: 3.4rem; height: 3.4rem; font-size: 2.2rem; }
+.feed.big li { font-size: clamp(1rem, 1.5vw, 1.6rem); padding: .55rem 1.2rem; }
+.feed.big .av { width: 2.8rem; height: 2.8rem; font-size: 1.8rem; }
 .top.big li { padding: .9rem 1.2rem; } .top.big .who b { font-size: clamp(1.2rem, 2vw, 2rem); } .top.big .count { font-size: clamp(2rem, 4vw, 3.6rem); } .top.big .rank { font-size: 2rem; }
 .qr { text-align: center; margin-top: 2rem; } .qr img { width: min(18vw, 260px); border-radius: 16px; border: 6px solid var(--teal); }
 .qr p { font-family: var(--serif); font-size: 2.2rem; font-weight: 700; color: var(--coral); margin: .4rem 0 0; }
