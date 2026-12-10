@@ -139,8 +139,9 @@ h2 small { background: var(--coral); color: #fff; border-radius: 99px; padding: 
 .posts.big .p-body { margin: .25rem 0; }
 .top.big li { padding: .45rem 1.2rem; } .top.big .count { font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
 .screen .feed.big li { padding: .35rem 1.2rem; font-size: clamp(.95rem, 1.2vw, 1.3rem); }
-.qr { display: flex; align-items: center; gap: 1.2rem; margin-top: 1rem; text-align: left; }
-.qr img { width: 150px; border-width: 4px; }
+.qr { position: fixed; bottom: 24px; right: 24px; z-index: 50; display: flex; align-items: center; gap: 1.2rem; text-align: left; background: var(--bg, #fdf8f0); padding: 8px 20px 8px 8px; border-radius: 20px; }
+.qr img { width: 200px; border-width: 4px; }
+.screen .s-right { max-height: calc(100vh - 292px); overflow: hidden; }
 .qr p { font-size: 2rem; }
 
 /* ---- social ---- */
