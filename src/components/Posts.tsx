@@ -1,3 +1,4 @@
+import Av from './Av'
 import { useState } from 'react'
 import { ago, type Post, type ReactionKind } from '../lib/api'
 import { PLink } from '../lib/nav'
@@ -21,7 +22,7 @@ export default function Posts({ posts, canReact, onReact, big, onCommented, toas
       {posts.map((p) => (
         <li key={p.id} className={p.kind === 'announce' ? 'post announce' : 'post'}>
           <div className="p-head">
-            <PLink id={p.author_id} className="av-l"><span className="av">{p.author_emoji}</span></PLink>
+            <PLink id={p.author_id} className="av-l"><Av id={p.author_id} emoji={p.author_emoji} /></PLink>
             <span className="who"><PLink id={p.author_id}><b>{p.author_name}</b></PLink><small>{p.author_headline}</small></span>
             <small className="p-time">{ago(p.created_at)}</small>
           </div>

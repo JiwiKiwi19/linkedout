@@ -1,6 +1,7 @@
 import { supabase, hasBackend } from './supabase'
+import { cacheProfiles } from './avatars'
 
-export type Profile = { id: string; name: string; headline: string; emoji: string; is_demo: boolean; created_at: string; user_id?: string | null }
+export type Profile = { id: string; name: string; headline: string; emoji: string; is_demo: boolean; created_at: string; user_id?: string | null; avatar_url?: string | null; open_to_work?: boolean }
 export type Skill = { id: number; label: string }
 export type Top = { id: string; name: string; headline: string; emoji: string; endorsements: number }
 export type SkillCount = { skill_id: number; label: string; cnt: number; endorsed_by_me: boolean }
@@ -17,8 +18,19 @@ async function safe<T>(fn: () => PromiseLike<{ data: T | null; error: unknown }>
   }
 }
 
-export const fetchProfiles = () =>
-  safe<Profile[]>(() => supabase.from('profiles').select('id,name,headline,emoji,is_demo,created_at,user_id').order('created_at', { ascending: false }), [])
+const COLS = 'id,name,headline,emoji,is_demo,created_at,user_id'
+export async function fetchProfiles(): Promise<Profile[]> {
+  if (!hasBackend) return []
+  try {
+    let r = await supabase.from('profiles').select(COLS + ',avatar_url,open_to_work').order('created_at', { ascending: false })
+    if (r.error) r = await supabase.from('profiles').select(COLS).order('created_at', { ascending: false }) // batch 2 migration not applied
+    const rows = (r.data as Profile[] | null) ?? []
+    cacheProfiles(rows)
+    return rows
+  } catch {
+    return []
+  }
+}
 export const fetchSkills = () => safe<Skill[]>(() => supabase.from('skills').select('id,label').order('id'), [])
 export const fetchRecent = (n: number) =>
   safe<Endorsement[]>(() => supabase.from('endorsements').select('*').order('created_at', { ascending: false }).limit(n), [])
@@ -31,8 +43,10 @@ export async function fetchMyProfile(): Promise<Profile | null> {
     const { data: s } = await supabase.auth.getSession()
     const uid = s.session?.user.id
     if (!uid) return null
-    const { data } = await supabase.from('profiles').select('id,name,headline,emoji,is_demo,created_at,user_id').eq('user_id', uid).maybeSingle()
-    return (data as Profile) ?? null
+    let r = await supabase.from('profiles').select(COLS + ',avatar_url,open_to_work').eq('user_id', uid).maybeSingle()
+    if (r.error) r = await supabase.from('profiles').select(COLS).eq('user_id', uid).maybeSingle()
+    if (r.data) cacheProfiles([r.data as Profile])
+    return (r.data as Profile) ?? null
   } catch {
     return null
   }
@@ -61,6 +75,9 @@ export async function endorse(to: string, skill: number): Promise<{ duplicate: b
 export function friendlyError(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e).toLowerCase()
   if (m.includes('slow down')) return 'Slow down, Thought Leader. HR is watching your velocity.'
+  if (m.includes('connect first')) return 'You two are not connected. Networking requires consent.'
+  if (m.includes('message must')) return 'Messages must be 1-500 characters. Say it with synergy, briefly.'
+  if (m.includes('avatar path')) return 'That photo path was rejected by HR.'
   if (m.includes('comment must')) return 'Comments must be 1-200 characters. Brevity is a skill (not on the list).'
   if (m.includes('about must')) return 'About is capped at 160 characters. Concision is disruptive.'
   if (m.includes('request not found')) return 'That request vanished. Corporate restructuring.'
@@ -133,3 +150,13 @@ export const updateAbout = (about: string) => call('update_about', { p_about: ab
 export const connect = (to: string) => call('connect', { p_to: to }) as Promise<string>
 export const acceptConnection = (from: string) => call('accept_connection', { p_from: from })
 export const markSeen = () => call('mark_notifications_seen')
+
+export type Convo = { other_id: string; other_name: string; other_emoji: string; last_body: string; last_at: string; unread: number }
+export type Msg = { id: number; from_id: string; body: string; created_at: string; is_mine: boolean }
+export const fetchConvos = () => safe<Convo[]>(() => supabase.rpc('conversations'), [])
+export const fetchDmUnread = () => safe<number>(() => supabase.rpc('dm_unread'), 0)
+export const fetchThread = (other: string) => safe<Msg[]>(() => supabase.rpc('thread', { p_other: other, p_limit: 100 }), [])
+export const sendMessage = (to: string, body: string) => call('send_message', { p_to: to, p_body: body })
+export const markThreadSeen = (other: string) => call('mark_thread_seen', { p_other: other })
+export const setAvatar = (path: string) => call('set_avatar', { p_path: path })
+export const setOpenToWork = (on: boolean) => call('set_open_to_work', { p_on: on })

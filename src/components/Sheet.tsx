@@ -1,3 +1,4 @@
+import Av from './Av'
 import { useCallback, useEffect, useState } from 'react'
 import { go } from '../lib/nav'
 import { endorse, fetchProfileSkills, friendlyError, type Profile, type Skill, type SkillCount } from '../lib/api'
@@ -60,7 +61,7 @@ export default function Sheet({ person, skills, canEndorse, isMe, onClose, toast
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <button className="x" onClick={onClose} aria-label="Close">×</button>
         <div className="sh-head">
-          <span className="av lg">{person.emoji}</span>
+          <Av id={person.id} emoji={person.emoji} cls="lg" />
           <div><h3>{person.name}</h3><p>{person.headline}</p></div>
         </div>
         <p><a className="plink" href={`/p/${person.id}`} onClick={(e) => { e.preventDefault(); onClose(); go(`/p/${person.id}`) }}>View full profile ›</a></p>

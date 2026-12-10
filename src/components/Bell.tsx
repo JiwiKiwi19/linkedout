@@ -1,3 +1,4 @@
+import Av from './Av'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { acceptConnection, ago, fetchNotifs, fetchUnread, friendlyError, markSeen, type Notif } from '../lib/api'
 import { PLink } from '../lib/nav'
@@ -62,7 +63,7 @@ export default function Bell({ toast }: { toast: (m: string) => void }) {
             {!items.length && <p className="empty">Nothing yet. Go be noticeable.</p>}
             {items.map((n, i) => (
               <div key={i} className="nt">
-                <span className="av">{n.actor_emoji}</span>
+                <Av id={n.actor_id} emoji={n.actor_emoji} />
                 <p>{line(n)} <small>{ago(n.created_at)}</small></p>
                 {n.kind === 'connect_request' && <button className="cta small" onClick={() => accept(n.actor_id)}>Accept</button>}
               </div>

@@ -1,3 +1,4 @@
+import Av from './components/Av'
 import { useCallback, useState } from 'react'
 import Composer from './components/Composer'
 import Feed from './components/Feed'
@@ -66,7 +67,7 @@ function Home() {
       <ul className="people">
         {list.map((p) => (
           <li key={p.id} onClick={() => setSel(p)}>
-            <PLink id={p.id} className="av-l"><span className="av">{p.emoji}</span></PLink>
+            <PLink id={p.id} className="av-l"><Av id={p.id} emoji={p.emoji} /></PLink>
             <span className="who"><PLink id={p.id}><b>{p.name}{me?.id === p.id && ' (you)'}</b></PLink><small>{p.headline}</small></span>
             <span className="go">›</span>
           </li>

@@ -181,3 +181,26 @@ a.wordmark { text-decoration: none; display: block; }
 .conn { display: inline-block; border: 1px solid var(--teal); color: var(--teal); border-radius: 99px; padding: .4rem 1rem; font-weight: 600; }
 .conn.ok { background: var(--teal); color: #fff; }
 .pf .cta.small { display: inline-block; }
+
+/* ---- batch 2: photos, open to work, dms ---- */
+.av { overflow: hidden; position: relative; }
+.av img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.av.otw { box-shadow: 0 0 0 3px #16a34a; }
+.av.xl.otw { box-shadow: 0 0 0 4px #16a34a; }
+.otw-badge { display: inline-block; background: #16a34a; color: #fff; border-radius: 99px; padding: .15rem .7rem; font-weight: 700; font-size: .8rem; margin-top: .3rem; }
+.pf-tools { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; align-items: center; margin: .6rem 0; font-size: .9rem; }
+.pf-tools label.file { color: var(--teal); text-decoration: underline; text-decoration-color: var(--coral); cursor: pointer; font-weight: 600; }
+.pf-tools input[type=file] { display: none; }
+.pf-btns { display: flex; gap: .6rem; justify-content: center; align-items: center; }
+.cta.alt { background: var(--teal); box-shadow: 0 3px 0 #0a4f4a; }
+.chat-log { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: .7rem; height: 55vh; overflow: auto; display: flex; flex-direction: column; gap: .4rem; }
+.bub { max-width: 80%; padding: .5rem .8rem; border-radius: 16px; overflow-wrap: anywhere; background: #f4efe4; align-self: flex-start; }
+.bub.mine { background: var(--teal); color: #fff; align-self: flex-end; }
+.bub small { display: block; opacity: .6; font-size: .7rem; }
+.chat-head { display: flex; gap: .7rem; align-items: center; margin: .5rem 0; }
+.chat-head h1 { font-family: var(--serif); color: var(--teal); font-size: 1.5rem; margin: 0; }
+.dm-scrim { position: fixed; inset: 0; z-index: 30; }
+.cv { display: flex; gap: .6rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.cv:last-child { border-bottom: 0; }
+.cv p { margin: 0; flex: 1; min-width: 0; font-size: .9rem; } .cv p small { display: block; color: #6b7a78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv i { background: var(--coral); color: #fff; border-radius: 99px; font: 700 .75rem var(--serif); padding: 0 .45rem; font-style: normal; }

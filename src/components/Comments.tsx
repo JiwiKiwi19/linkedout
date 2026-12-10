@@ -1,3 +1,4 @@
+import Av from './Av'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ago, createComment, fetchComments, friendlyError, type Comment } from '../lib/api'
 import { PLink } from '../lib/nav'
@@ -41,7 +42,7 @@ export default function Comments({ post, canComment, onPosted, toast }: { post: 
       {list === null ? <p className="empty">Loading hot takes…</p> : !list.length && <p className="empty">No comments yet. Be the first to add nothing.</p>}
       {list?.map((c) => (
         <div key={c.id} className="cm">
-          <PLink id={c.author_id}><span className="av sm">{c.author_emoji}</span></PLink>
+          <PLink id={c.author_id}><Av id={c.author_id} emoji={c.author_emoji} cls="sm" /></PLink>
           <p><PLink id={c.author_id}><b>{c.author_name}</b></PLink> {c.body} <small>{ago(c.created_at)}</small></p>
         </div>
       ))}

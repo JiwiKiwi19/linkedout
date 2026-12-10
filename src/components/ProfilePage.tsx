@@ -1,3 +1,4 @@
+import Av from './Av'
 import { useCallback, useEffect, useState } from 'react'
 import Bell from './Bell'
 import Posts from './Posts'
@@ -49,7 +50,7 @@ export default function ProfilePage({ id }: { id: string }) {
       {ov && (
         <>
           <section className="card pf">
-            <span className="av xl">{ov.emoji}</span>
+            <Av id={ov.id} emoji={ov.emoji} cls="xl" />
             <h1>{ov.name}</h1>
             <p className="pf-h">{ov.headline}</p>
             {editing ? (
