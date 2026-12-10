@@ -1,27 +1,23 @@
 import Av from './Av'
 import { useCallback, useEffect, useState } from 'react'
-import Bell from './Bell'
-import DmButton from './DmButton'
 import Posts from './Posts'
 import { SkillsPanel } from './Sheet'
 import { patchProfile, useAv } from '../lib/avatars'
 import { supabase } from '../lib/supabase'
 import { setAvatar, setOpenToWork, connect, fetchOverview, friendlyError, acceptConnection, updateAbout, type Overview } from '../lib/api'
 import { go } from '../lib/nav'
-import { useAuth } from '../lib/useAuth'
+import { useApp } from '../lib/app'
 import { usePosts, useSkills } from '../lib/useData'
-import { LangToggle, tr } from '../lib/i18n'
+import { tr } from '../lib/i18n'
 
-export default function ProfilePage({ id }: { id: string }) {
-  const { me, ready } = useAuth()
+export default function ProfilePage({ id, embedded }: { id: string; embedded?: boolean }) {
+  const { me, ready, toast } = useApp()
   const skills = useSkills()
   const [ov, setOv] = useState<Overview | null | undefined>(undefined)
-  const [msg, setMsg] = useState('')
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const { posts, reload, toggle } = usePosts(20, 15000, id)
-  const toast = useCallback((m: string) => { setMsg(m); setTimeout(() => setMsg((c) => (c === m ? '' : c)), 2600) }, [])
   const load = useCallback(() => fetchOverview(id).then(setOv), [id])
   useEffect(() => { load() }, [load, me?.id])
 
@@ -71,12 +67,8 @@ export default function ProfilePage({ id }: { id: string }) {
   }
 
   return (
-    <div className="app">
-      <header>
-        <a className="wordmark sm" href="/" onClick={(e) => { e.preventDefault(); go('/') }}>Linked<span>Out</span></a>
-        <span className="hd-r"><LangToggle />{me && <DmButton myId={me.id} />}{me && <Bell toast={toast} />}</span>
-      </header>
-      <p><a className="plink back" href="/" onClick={(e) => { e.preventDefault(); go('/') }}>{tr('pf.back')}</a></p>
+    <div>
+      {!embedded && <p><a className="plink back" href="/network" onClick={(e) => { e.preventDefault(); go('/network') }}>{tr('pf.back')}</a></p>}
       {ov === undefined && <p className="empty">{tr('pf.loading')}</p>}
       {ov === null && <p className="empty">{tr('pf.notfound')}</p>}
       {ov && (
@@ -111,7 +103,7 @@ export default function ProfilePage({ id }: { id: string }) {
               <span><b>{ov.posts_count}</b> {tr('pf.posts')}</span>
             </div>
             <div className="pf-btns">{btn}{me && ov.connection_state === 'connected' && <a className="cta small alt" href={`/chat/${ov.id}`} onClick={(e) => { e.preventDefault(); go(`/chat/${ov.id}`) }}>{tr('pf.message')}</a>}</div>
-            {ready && !me && <a className="cta block" href="/#join">{tr('pf.join')}</a>}
+            {ready && !me && <a className="cta block" href="/me" onClick={(e) => { e.preventDefault(); go('/me') }}>{tr('pf.join')}</a>}
           </section>
           <SkillsPanel person={ov} skills={skills} canEndorse={!!me} isMe={ov.is_me} toast={toast} onChanged={load} onJoin={() => go('/')} />
           <h2>{tr('pf.posts_h')}</h2>
@@ -119,7 +111,6 @@ export default function ProfilePage({ id }: { id: string }) {
             : <p className="empty">{tr('pf.posts_down')}</p>}
         </>
       )}
-      {msg && <div className="toast">{msg}</div>}
     </div>
   )
 }

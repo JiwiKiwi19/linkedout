@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Av from './Av'
-import Bell from './Bell'
+import Logo from './Logo'
 import { ago, fetchOverview, fetchThread, friendlyError, markThreadSeen, sendMessage, type Msg, type Overview } from '../lib/api'
 import { go } from '../lib/nav'
 import { hasBackend, supabase } from '../lib/supabase'
-import { useAuth } from '../lib/useAuth'
+import { useApp } from '../lib/app'
 import { LangToggle, tr } from '../lib/i18n'
 
 export default function Chat({ id }: { id: string }) {
-  const { me, ready } = useAuth()
+  const { me, ready, refreshCounts } = useApp()
   const [other, setOther] = useState<Overview | null>(null)
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [text, setText] = useState('')
@@ -18,8 +18,8 @@ export default function Chat({ id }: { id: string }) {
 
   const load = useCallback(async () => {
     setMsgs(await fetchThread(id))
-    markThreadSeen(id).catch(() => {})
-  }, [id])
+    markThreadSeen(id).then(refreshCounts).catch(() => {})
+  }, [id, refreshCounts])
   useEffect(() => { fetchOverview(id).then(setOther) }, [id])
   useEffect(() => {
     if (!me) return
@@ -48,10 +48,10 @@ export default function Chat({ id }: { id: string }) {
   return (
     <div className="app">
       <header>
-        <a className="wordmark sm" href="/" onClick={(e) => { e.preventDefault(); go('/') }}>Linked<span>Out</span></a>
-        <span className="hd-r"><LangToggle />{me && <Bell toast={setErr} />}</span>
+        <a href="/" className="logo-a" aria-label="LinkedOut" onClick={(e) => { e.preventDefault(); go('/') }}><Logo /></a>
+        <span className="hd-r"><LangToggle /></span>
       </header>
-      <p><a className="plink back" href={`/p/${id}`} onClick={(e) => { e.preventDefault(); go(`/p/${id}`) }}>{tr('chat.back')}</a></p>
+      <p><a className="plink back" href="/messages" onClick={(e) => { e.preventDefault(); go('/messages') }}>{tr('chat.back')}</a></p>
       {other && <div className="chat-head"><Av id={other.id} emoji={other.emoji} /><h1>{other.name}</h1></div>}
       {ready && !me ? <p className="empty">{tr('chat.join')}</p> : (
         <>

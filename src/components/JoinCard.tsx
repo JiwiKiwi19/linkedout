@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { emojis, randomHeadline, randomName } from '../lib/gen'
 import { useLang } from '../lib/i18n'
+import Logo from './Logo'
 import { friendlyError } from '../lib/api'
 
 export default function JoinCard({ onJoin }: { onJoin: (n: string, h: string, e: string) => Promise<unknown> }) {
@@ -25,6 +26,7 @@ export default function JoinCard({ onJoin }: { onJoin: (n: string, h: string, e:
 
   return (
     <section className="card join" id="join">
+      <div className="join-logo"><Logo /></div>
       <h2>{t('join.title')}</h2>
       <label>{t('join.name')}
         <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
