@@ -142,7 +142,7 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
                 {av.open_to_work && <span className="otw-badge">{tr('pf.otw')}</span>}</h1>
               <p className="pf2-hl">{ov.headline}</p>
               <p className="pf2-meta">{ov.location || tr('pf2.loc')} · {tr('pf2.event')}</p>
-              <p className="pf2-meta"><b>{tr('pf2.conns', { n: ov.connection_count })}</b></p>
+              <p className="pf2-meta"><b>{(ov.connection_count === 1 ? tr('pf2.conn1') : tr('pf2.conns', { n: ov.connection_count }))}</b></p>
               {ov.is_me && <div className="pf2-btns"><button className="pf2-out-btn" onClick={openEdit}>{tr('pe.edit')}</button></div>}
               {!ov.is_me && (
                 <div className="pf2-btns">
@@ -247,7 +247,7 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
                     <b>{c.label}</b>
                     {first && <p className="pf2-meta">{c.cnt > 1 ? tr('pf2.by_n', { a: first, n: c.cnt - 1 }) : tr('pf2.by', { a: first })}</p>}
                     <div className="pf2-avs">{who.slice(0, 3).map((w) => <Av key={w} id={w} emoji={byId[w]?.emoji ?? '🙂'} cls="sm" />)}</div>
-                    <p className="pf2-meta">👥 {tr('pf2.n_end', { n: c.cnt })}</p>
+                    <p className="pf2-meta">👥 {(c.cnt === 1 ? tr('pf2.n_end1') : tr('pf2.n_end', { n: c.cnt }))}</p>
                   </div>
                   {!ov.is_me && <button className="pf2-out-btn" disabled={c.endorsed_by_me || !me} onClick={() => doEndorse(c.skill_id, c.label)}>{c.endorsed_by_me ? tr('pf2.endorsed') : tr('pf2.endorse')}</button>}
                 </div>

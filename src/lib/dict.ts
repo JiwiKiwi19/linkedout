@@ -197,6 +197,8 @@ export const en = {
   'pe.err_headline': 'Headline must be 1-80 characters. Elevator pitches are short.',
   'pe.err_loc': 'Location must be at most 40 characters. Not everyone needs your GPS.',
   'pe.err_exp': 'Experience entries need a role (1-60 chars), max 3 entries, and short fields. Resumes are one page.',
+  'pf2.conn1': '1 connection',
+  'pf2.n_end1': '1 endorsement',
 }
 
 export type Key = keyof typeof en
@@ -400,4 +402,6 @@ export const ko: Record<Key, string> = {
   'pe.err_headline': '헤드라인은 1~80자여야 해요. 엘리베이터 피치는 짧습니다.',
   'pe.err_loc': '위치는 40자까지예요. 모두에게 GPS가 필요하진 않습니다.',
   'pe.err_exp': '경력은 최대 3개, 직무(1~60자)가 필수이고 항목은 짧아야 해요. 이력서는 한 장입니다.',
+  'pf2.conn1': '연결 1명',
+  'pf2.n_end1': '추천 1개',
 }
