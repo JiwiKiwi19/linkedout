@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Composer from './Composer'
 import Feed from './Feed'
 import Posts from './Posts'
+import { PromotedPost } from './Promo'
 import { friendlyError } from '../lib/api'
 import { useApp } from '../lib/app'
 import { tr } from '../lib/i18n'
@@ -29,6 +30,7 @@ export default function Home() {
         <button className={seg === 'posts' ? 'on' : ''} onClick={() => setSeg('posts')}>{tr('home.seg_posts')}</button>
         <button className={seg === 'feed' ? 'on' : ''} onClick={() => setSeg('feed')}>{tr('home.seg_feed')}</button>
       </div>
+      {seg === 'posts' && <PromotedPost />}
       {seg === 'feed' ? <Endorsements skills={skills} /> : posts && (
         <Posts myId={me?.id} posts={posts} canReact={!!me} onCommented={reload} toast={toast} onReact={(id, k) => toggle(id, k).catch((e) => toast(friendlyError(e)))} />
       )}

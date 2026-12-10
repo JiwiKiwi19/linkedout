@@ -1,5 +1,6 @@
 import { supabase, hasBackend } from './supabase'
 import { cacheProfiles } from './avatars'
+import { promoNudge } from './promo'
 import { getLang, tr, tx } from './i18n'
 
 export type Profile = { id: string; name: string; headline: string; emoji: string; is_demo: boolean; created_at: string; user_id?: string | null; avatar_url?: string | null; open_to_work?: boolean }
@@ -75,6 +76,7 @@ export async function joinNetwork(name: string, headline: string, emoji: string)
 export async function endorse(to: string, skill: number): Promise<{ duplicate: boolean }> {
   const { data, error } = await supabase.rpc('endorse', { p_to: to, p_skill: skill })
   if (error) throw error
+  if (!(data as { duplicate?: boolean } | null)?.duplicate) promoNudge()
   return { duplicate: Boolean((data as { duplicate?: boolean } | null)?.duplicate) }
 }
 
@@ -154,6 +156,7 @@ export async function fetchPosts(n: number, author?: string): Promise<Post[] | n
 export async function createPost(body: string): Promise<void> {
   const { error } = await supabase.rpc('create_post', { p_body: body })
   if (error) throw error
+  promoNudge()
 }
 
 export async function react(post: number, kind: ReactionKind): Promise<boolean> {

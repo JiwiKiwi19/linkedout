@@ -6,6 +6,7 @@ import { useApp } from '../lib/app'
 import { LangToggle, useLang } from '../lib/i18n'
 import { go } from '../lib/nav'
 import { useTop } from '../lib/useData'
+import { PromoNudge } from './Promo'
 
 export type Tab = 'home' | 'network' | 'notifications' | 'messages' | 'me'
 const NAV: { k: Tab; path: string; icon: string }[] = [
@@ -74,6 +75,7 @@ export default function Shell({ tab, path, children }: { tab: Tab; path: string;
         <main className="main">{children}</main>
         {wide && path !== '/network' && <RightCol />}
       </div>
+      <PromoNudge />
       <nav className="tabbar">{items('tb')}</nav>
     </div>
   )

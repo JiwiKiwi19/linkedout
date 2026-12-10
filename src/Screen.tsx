@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import Feed from './components/Feed'
 import Posts from './components/Posts'
+import { PromoTicker } from './components/Promo'
 import TopVoices from './components/TopVoices'
 import { LangToggle, rich, tr } from './lib/i18n'
 import { usePosts, useFeed, useProfiles, useSkills, useTop } from './lib/useData'
@@ -48,6 +49,7 @@ export default function Screen() {
         <Feed items={feed.slice(0, 4)} big />
       </div>
       <ScreenQr />
+      <PromoTicker />
     </div>
   )
 }
