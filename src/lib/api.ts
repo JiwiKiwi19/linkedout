@@ -86,6 +86,10 @@ export function friendlyError(e: unknown): string {
   if (m.includes('avatar path')) return tr('err.avatar')
   if (m.includes('comment must')) return tr('err.comment')
   if (m.includes('about must')) return tr('err.about')
+  if (m.includes('invalid experience')) return tr('pe.err_exp')
+  if (m.includes('name must')) return tr('pe.err_name')
+  if (m.includes('headline must')) return tr('pe.err_headline')
+  if (m.includes('location must')) return tr('pe.err_loc')
   if (m.includes('request not found')) return tr('err.request')
   if (m.includes('post must')) return tr('err.post')
   if (m.includes('yourself')) return tr('err.self')
@@ -163,6 +167,7 @@ export type Overview = {
   id: string; name: string; headline: string; emoji: string; about: string; created_at: string; is_demo: boolean
   connection_count: number; connection_state: 'self' | 'none' | 'pending_out' | 'pending_in' | 'connected'
   endorsements_received: number; endorsements_given: number; posts_count: number; is_me: boolean
+  location?: string; experience?: Exp[]
 }
 export type Notif = { kind: 'endorse' | 'react' | 'comment' | 'connect_request' | 'connected'; actor_id: string; actor_name: string; actor_emoji: string; detail: string | null; post_id: number | null; created_at: string }
 
@@ -177,6 +182,8 @@ async function call(fn: string, args?: Record<string, unknown>) {
   return data
 }
 export const createComment = (post: number, body: string) => call('create_comment', { p_post: post, p_body: body })
+export type Exp = { role: string; company: string; dates: string; desc: string }
+export const updateProfile = (name: string, headline: string, location: string, about: string, experience: Exp[]) => call('update_profile', { p_name: name, p_headline: headline, p_location: location, p_about: about, p_experience: experience })
 export const updateAbout = (about: string) => call('update_about', { p_about: about })
 export const connect = (to: string) => call('connect', { p_to: to }) as Promise<string>
 export const acceptConnection = (from: string) => call('accept_connection', { p_from: from })

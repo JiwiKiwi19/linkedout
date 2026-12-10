@@ -44,3 +44,8 @@
   .pf2-av { margin-top: -64px; width: 128px; }
   .pf2-av .av.xl { width: 128px; height: 128px; font-size: 4.4rem; }
 }
+
+.pf2-form label { display: block; font-size: .85rem; color: #374151; margin: 8px 0; text-align: left; }
+.pf2-form input, .pf2-form textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; font: inherit; padding: 8px 10px; border: 1px solid rgba(15,118,110,.3); border-radius: 8px; }
+.pf2-xe { border: 1px solid rgba(15,118,110,.14); border-radius: 10px; padding: 4px 12px 12px; margin: 8px 0; }
+.pf2-exp + .pf2-exp { margin-top: 14px; }

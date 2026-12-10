@@ -9,7 +9,7 @@ import { go } from '../lib/nav'
 import { useApp } from '../lib/app'
 import { usePosts, useSkills } from '../lib/useData'
 import { tr, tx } from '../lib/i18n'
-import { endorse, fetchProfileSkills, type SkillCount } from '../lib/api'
+import { endorse, fetchProfileSkills, updateProfile, type Exp, type SkillCount } from '../lib/api'
 import './../profile.css'
 
 const hash = (id: string) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
@@ -40,6 +40,7 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
   const [byId, setById] = useState<Record<string, { name: string; emoji: string }>>({})
   const [endr, setEndr] = useState<{ from_id: string; skill_id: number }[]>([])
   const [more, setMore] = useState(false)
+  const [pe, setPe] = useState<{ name: string; headline: string; location: string; about: string; exp: Exp[] } | null>(null)
   const [menu, setMenu] = useState(false)
   const loadSk = useCallback(async () => {
     setCounts(await fetchProfileSkills(id))
@@ -94,6 +95,12 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
   }
   const saveAbout = () => act(async () => { await updateAbout(draft); setEditing(false) }, tr('pf.about_saved'))
 
+  const openEdit = () => {
+    if (!ov) return
+    if (ov.location === undefined) return toast(tr('pe.unavailable'))
+    setPe({ name: ov.name, headline: ov.headline, location: ov.location, about: ov.about, exp: (ov.experience ?? []).map((e) => ({ ...e })) })
+  }
+  const savePe = () => pe && act(async () => { await updateProfile(pe.name, pe.headline, pe.location, pe.about, pe.exp); setPe(null) }, tr('pe.saved'))
   const doEndorse = async (sid: number, label: string) => {
     if (counts.find((c) => c.skill_id === sid)?.endorsed_by_me) return toast(tr('sk.already'))
     setCounts((p) => p.map((c) => (c.skill_id === sid ? { ...c, cnt: c.cnt + 1, endorsed_by_me: true } : c)))
@@ -134,8 +141,9 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
               <h1>{ov.name}{ov.connection_state === 'connected' && <span className="pf2-1st">{tr('pf2.first')}</span>}
                 {av.open_to_work && <span className="otw-badge">{tr('pf.otw')}</span>}</h1>
               <p className="pf2-hl">{ov.headline}</p>
-              <p className="pf2-meta">{tr('pf2.loc')} · {tr('pf2.event')}</p>
+              <p className="pf2-meta">{ov.location || tr('pf2.loc')} · {tr('pf2.event')}</p>
               <p className="pf2-meta"><b>{tr('pf2.conns', { n: ov.connection_count })}</b></p>
+              {ov.is_me && <div className="pf2-btns"><button className="pf2-out-btn" onClick={openEdit}>{tr('pe.edit')}</button></div>}
               {!ov.is_me && (
                 <div className="pf2-btns">
                   {btn}
@@ -158,6 +166,31 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
                 <label><input type="checkbox" checked={!!av.open_to_work} onChange={toggleOtw} /> {tr('pf.open_to_work')}</label>
                 <button className="ghost" onClick={copyLink}>{tr('pf2.copy')}</button>
               </div>
+            </section>
+          )}
+          {pe && (
+            <section className="pf2-card pf2-pad pf2-form">
+              <h2 className="pf2-h">{tr('pe.title')}</h2>
+              <label>{tr('pe.name')} <span className="counter">{pe.name.length}/24</span><input maxLength={24} value={pe.name} onChange={(e) => setPe({ ...pe, name: e.target.value })} /></label>
+              <label>{tr('pe.headline')} <span className="counter">{pe.headline.length}/80</span><input maxLength={80} value={pe.headline} onChange={(e) => setPe({ ...pe, headline: e.target.value })} /></label>
+              <label>{tr('pe.location')} <span className="counter">{pe.location.length}/40</span><input maxLength={40} value={pe.location} placeholder={tr('pf2.loc')} onChange={(e) => setPe({ ...pe, location: e.target.value })} /></label>
+              <label>{tr('pe.about')} <span className="counter">{pe.about.length}/160</span><textarea rows={3} maxLength={160} value={pe.about} onChange={(e) => setPe({ ...pe, about: e.target.value })} /></label>
+              <h3>{tr('pe.exp')}</h3>
+              {pe.exp.map((x, i) => {
+                const set = (k: keyof Exp, v: string) => setPe({ ...pe, exp: pe.exp.map((y, j) => (j === i ? { ...y, [k]: v } : y)) })
+                return (
+                  <div className="pf2-xe" key={i}>
+                    <label>{tr('pe.role')} <span className="counter">{x.role.length}/60</span><input maxLength={60} value={x.role} onChange={(e) => set('role', e.target.value)} /></label>
+                    <label>{tr('pe.company')} <span className="counter">{x.company.length}/60</span><input maxLength={60} value={x.company} onChange={(e) => set('company', e.target.value)} /></label>
+                    <label>{tr('pe.dates')} <span className="counter">{x.dates.length}/40</span><input maxLength={40} value={x.dates} onChange={(e) => set('dates', e.target.value)} /></label>
+                    <label>{tr('pe.desc')} <span className="counter">{x.desc.length}/120</span><input maxLength={120} value={x.desc} onChange={(e) => set('desc', e.target.value)} /></label>
+                    <button className="ghost" onClick={() => setPe({ ...pe, exp: pe.exp.filter((_, j) => j !== i) })}>{tr('pe.remove')}</button>
+                  </div>
+                )
+              })}
+              {pe.exp.length < 3 && <button className="ghost" onClick={() => setPe({ ...pe, exp: [...pe.exp, { role: '', company: '', dates: '', desc: '' }] })}>{tr('pe.add')}</button>}
+              <div className="c-row"><button className="ghost" onClick={() => setPe(null)}>{tr('pf.cancel')}</button>
+                <button className="cta small" disabled={busy || !pe.name.trim() || !pe.headline.trim() || pe.exp.some((x) => !x.role.trim())} onClick={savePe}>{tr('pf.save')}</button></div>
             </section>
           )}
           <section className="pf2-card pf2-pad">
@@ -185,10 +218,18 @@ export default function ProfilePage({ id, embedded }: { id: string; embedded?: b
           )}
           <section className="pf2-card pf2-pad">
             <h2 className="pf2-h">{tr('pf2.exp')}</h2>
-            <div className="pf2-exp">
-              <span className="pf2-logo">{tr('pf2.out')}</span>
-              <div><b>{ov.headline.split(' | ')[0]}</b><p>{tr('pf2.exp_co')}</p><p className="pf2-meta">{tr('pf2.exp_dates')}</p><p>{tr('pf2.exp_line')}</p></div>
-            </div>
+            {(ov.experience ?? []).length > 0 ? (ov.experience ?? []).map((x, i) => (
+              <div className="pf2-exp" key={i}>
+                <span className="pf2-logo">{(x.company || x.role).slice(0, 1).toUpperCase()}</span>
+                <div><b>{x.role}</b>{x.company && <p>{x.company}</p>}{x.dates && <p className="pf2-meta">{x.dates}</p>}{x.desc && <p>{x.desc}</p>}</div>
+              </div>
+            )) : (
+              <div className="pf2-exp">
+                <span className="pf2-logo">{tr('pf2.out')}</span>
+                <div><b>{ov.headline.split(' | ')[0]}</b><p>{tr('pf2.exp_co')}</p><p className="pf2-meta">{tr('pf2.exp_dates')}</p><p>{tr('pf2.exp_line')}</p>
+                  {ov.is_me && <button className="pf2-link" onClick={openEdit}>{tr('pe.add_prompt')}</button>}</div>
+              </div>
+            )}
           </section>
           <section className="pf2-card pf2-pad" id="pf2-skills">
             <h2 className="pf2-h">{tr('pf2.skills')}</h2>
