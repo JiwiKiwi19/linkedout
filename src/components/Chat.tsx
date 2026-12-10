@@ -31,7 +31,7 @@ export default function Chat({ id }: { id: string }) {
         setMsgs((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, { ...m, is_mine: false }]))
         markThreadSeen(id).catch(() => {})
       })
-      .subscribe()
+      .subscribe((st) => { if (st === 'SUBSCRIBED') load() })
     const t = setInterval(load, 20000)
     return () => { clearInterval(t); supabase.removeChannel(ch) }
   }, [me, id, load])

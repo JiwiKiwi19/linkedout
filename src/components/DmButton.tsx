@@ -21,7 +21,7 @@ export default function DmButton({ myId }: { myId: string }) {
     const ch = supabase.channel(`dmb-${Math.random()}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `to_id=eq.${myId}` }, () => {
         clearTimeout(timer.current); timer.current = setTimeout(refresh, 600)
-      }).subscribe()
+      }).subscribe((st) => { if (st === 'SUBSCRIBED') refresh() })
     const iv = setInterval(refresh, 15000)
     return () => { clearTimeout(timer.current); clearInterval(iv); supabase.removeChannel(ch) }
   }, [refresh, myId])
